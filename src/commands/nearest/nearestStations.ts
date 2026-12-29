@@ -18,13 +18,16 @@ const PAGE_COUNT = 3
 const ROWS_PER_PAGE = 5
 const MAX_DISTANCE_FROM_STAR_LS = 5000
 
+const getInaraUrl = (systemName: string, inaraServiceId: number) =>
+  `https://inara.cz/elite/nearest-stations/?formbrief=1&ps1=${encodeURIComponent(systemName)}&pi13=&pi14=0&pi15=0&pi16=&pi1=0&pi18=0&pi19=5000&pi17=2&pi2=1&pa1%5B%5D=${inaraServiceId}&ps2=&pi25=0&pi8=&pi9=0&pi26=0&pi3=&pi4=0&pi5=0&pi7=0&pi23=0&pi6=0&ps3=&pi24=0`
+
 type StationNode = NonNullable<
   NonNullable<NearestStationsQuery['stationsByDistance']>['nodes'][number]
 >
 
 type GetServiceType = (station: StationNode) => string | null
 
-export const mapNearestStations = (
+const mapNearestStations = (
   nodes: (StationNode | null)[],
   getServiceType: GetServiceType
 ): NearestStation[] =>
@@ -50,14 +53,14 @@ export const replyWithNearestStations = async ({
   locale,
   service,
   title,
-  getInaraUrl,
+  inaraServiceId,
   getServiceType,
 }: {
   interaction: ChatInputCommandInteraction
   locale: Locales
   service: StationServiceEnum
   title: string
-  getInaraUrl: (encodedSystemName: string) => string
+  inaraServiceId: number
   getServiceType: GetServiceType
 }) => {
   await interaction.deferReply()
@@ -81,7 +84,7 @@ export const replyWithNearestStations = async ({
     throw new DataParseError({ locale })
   }
 
-  const url = getInaraUrl(encodeURIComponent(systemName))
+  const url = getInaraUrl(systemName, inaraServiceId)
   await usePagination({
     interaction,
     locale,
