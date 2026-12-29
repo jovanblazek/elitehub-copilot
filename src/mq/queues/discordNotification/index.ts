@@ -14,8 +14,6 @@ import {
   validateGuildFactionsNotificationChannel,
 } from './utils'
 
-export { DiscordNotificationQueue } from './queue'
-
 const ConflictEventTypes = ['conflictPending', 'conflictStarted', 'conflictEnded'] as const
 const ExpansionEventTypes = ['expansionPending', 'expansionStarted', 'expansionEnded'] as const
 const RetreatEventTypes = ['retreatPending', 'retreatStarted', 'retreatEnded'] as const

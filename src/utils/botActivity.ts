@@ -24,7 +24,7 @@ const Activities: ActivityOptions[] = [
   { name: 'Free Conda @ Hutton 😉', type: ActivityType.Custom },
 ]
 
-export const setRandomActivity = (client: Client) => {
+const setRandomActivity = (client: Client) => {
   const activity = sample(Activities)
   client.user?.setActivity({
     name: activity?.name || 'with your heart',

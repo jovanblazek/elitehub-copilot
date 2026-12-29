@@ -8,7 +8,7 @@ import { Prisma } from '../utils/prismaClient'
 import { loadTrackedFactionsFromDBToRedis } from '../utils/redis'
 
 export const onGuildJoin = async ({ id, name, memberCount, preferredLocale }: Guild) => {
-  logger.info(`Joined guild '${name}', id: ${id}`)
+  logger.info(`[Guild] Joined guild '${name}', id: ${id}`)
   try {
     await Prisma.guild.create({
       data: {
@@ -33,7 +33,7 @@ export const onGuildJoin = async ({ id, name, memberCount, preferredLocale }: Gu
       },
     })
   } catch (error) {
-    logger.error(`Error while creating guild '${name}' in DB`, error)
+    logger.error(error, `[Guild] Error while creating guild '${name}' in DB`)
     Sentry.setContext('Guild', {
       id,
       name,
@@ -43,7 +43,7 @@ export const onGuildJoin = async ({ id, name, memberCount, preferredLocale }: Gu
 }
 
 export const onGuildLeave = async ({ id, name, memberCount }: Guild) => {
-  logger.info(`Left guild '${name}', id: ${id}`)
+  logger.info(`[Guild] Left guild '${name}', id: ${id}`)
   try {
     const guildData = await Prisma.guild.findFirst({
       where: { id },
@@ -74,7 +74,7 @@ export const onGuildLeave = async ({ id, name, memberCount }: Guild) => {
         guild_member_count: memberCount,
         days_since_join: daysSinceJoin,
         had_faction_setup: !!guildData?.guildFaction,
-        faction_name: guildData?.guildFaction?.faction?.name || null,
+        faction_name: guildData?.guildFaction?.faction.name || null,
         had_notification_channel: !!guildData?.guildFaction?.notificationChannelId,
         had_tick_report_channel: !!guildData?.tickReportChannelId,
         language: guildData?.language || 'unknown',
@@ -83,7 +83,7 @@ export const onGuildLeave = async ({ id, name, memberCount }: Guild) => {
       },
     })
   } catch (error) {
-    logger.error(`Error while deleting guild '${name}' in DB`, error)
+    logger.error(error, `[Guild] Error while deleting guild '${name}' in DB`)
     Sentry.setContext('Guild', {
       id,
       name,

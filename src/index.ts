@@ -39,18 +39,20 @@ KoaApp.use((ctx) => {
   }
 })
 KoaApp.listen(process.env.PORT, () => {
-  logger.info(`[Koa] Server listening on port ${process.env.PORT!}`)
+  logger.info(`[Koa] Server listening on port ${process.env.PORT}`)
 })
 
-// eslint-disable-next-line @typescript-eslint/no-misused-promises
-Redis.on('ready', async () => {
+const startRealtimeProcessing = async () => {
   logger.info('[Redis] Connection established')
   await loadTrackedFactionsFromDBToRedis()
   BullMQWorkers = initMQ({ client: BotClient })
   await initVaultSseManager()
+}
+
+Redis.on('ready', () => {
+  void startRealtimeProcessing()
 })
 
-// Graceful shutdown
 let isShuttingDown = false
 
 const shutdown = async () => {
@@ -59,33 +61,28 @@ const shutdown = async () => {
   }
   isShuttingDown = true
 
-  logger.info('Shutting down...')
+  logger.info('[Bot] Shutting down...')
 
-  // Close Discord client
   logger.info('[Bot] Closing client connection...')
   await BotClient.destroy()
   logger.info('[Bot] Connection closed')
 
   shutdownVaultSseManager()
 
-  // Close BullMQ workers
   logger.info('[BullMQ] Closing workers...')
   await Promise.all(BullMQWorkers.map((worker) => worker.close()))
   logger.info('[BullMQ] All workers closed')
 
-  // Close Redis connection
   logger.info('[Redis] Closing connection...')
   await Redis.quit()
   logger.info('[Redis] Connection closed')
 
-  // Close Koa server
   logger.info('[Koa] Closing server...')
   await new Promise<void>((resolve) => {
     KoaApp.listen().close(() => resolve())
   })
   logger.info('[Koa] Server closed')
 
-  // Close PostHog
   logger.info('[PostHog] Shutting down analytics...')
   await Posthog.shutdown()
   logger.info('[PostHog] Analytics shut down')

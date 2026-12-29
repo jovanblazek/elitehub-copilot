@@ -8,7 +8,9 @@ import type { CommandHandler } from '../types'
 
 export const fcCancelJumpHandler: CommandHandler = async ({ interaction, context }) => {
   if (!interaction.guildId || !interaction.channelId || !interaction.channel?.isTextBased()) {
-    logger.error('Discord guild id or channel id not found while calling fc cancel-jump command.')
+    logger.error(
+      '[FC Cancel Jump] Discord guild id or channel id not found while calling fc cancel-jump command.'
+    )
     throw new InteractionError({ locale: context.locale })
   }
 

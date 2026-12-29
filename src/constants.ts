@@ -102,8 +102,6 @@ export const RedisKeys = {
   systemTickTime: ({ systemName }: { systemName: string }) => `tickTime:${systemName}`,
   trackedFactions: 'trackedFactions',
   sseExpansion: ({ factionId }: { factionId: string }) => `sseExpansion:${factionId}`,
-  stationType: ({ systemName, stationName }: { systemName: string; stationName: string }) =>
-    `stationType:${systemName}:${stationName}`,
 } as const
 
 export const RankNames = {

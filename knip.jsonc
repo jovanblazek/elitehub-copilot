@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // The agent Stop hooks in .claude/settings.json and .codex/hooks.json run the script.
+  "entry": ["scripts/agent-stop-check.mjs"],
+  // Written by typesafe-i18n.
+  "ignore": ["src/i18n/i18n-*.ts"],
+  // A plugin in the `release` config of package.json.
+  "ignoreDependencies": ["@semantic-release/npm"],
+}

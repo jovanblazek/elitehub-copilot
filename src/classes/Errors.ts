@@ -1,4 +1,3 @@
-/* eslint-disable max-classes-per-file */
 import { BaseError } from 'make-error'
 import L from '../i18n/i18n-node'
 import type { Locales } from '../i18n/i18n-types'

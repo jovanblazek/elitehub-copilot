@@ -29,12 +29,12 @@ export const saveTickTimeToRedis = async ({
   }
 }
 
-export const fetchTickTime = async (): Promise<Dayjs | null> => {
-  logger.info('Fetching tick time from Infomancer...')
+const fetchTickTime = async (): Promise<Dayjs | null> => {
+  logger.info('[Tick] Fetching tick time from Infomancer...')
   const url = `http://tick.infomancer.uk/galtick.json`
-  const response = await got(url).json<{ lastGalaxyTick: string }>()
+  const response = await got(url).json<{ lastGalaxyTick?: string }>()
 
-  return response?.lastGalaxyTick ? dayjs.utc(response.lastGalaxyTick) : null
+  return response.lastGalaxyTick ? dayjs.utc(response.lastGalaxyTick) : null
 }
 
 export const fetchTickTimeAndCacheIt = async (): Promise<Dayjs | null> => {
@@ -45,7 +45,7 @@ export const fetchTickTimeAndCacheIt = async (): Promise<Dayjs | null> => {
     }
     return tickTime
   } catch (error) {
-    logger.error(error, 'Error while fetching tick time')
+    logger.error(error, '[Tick] Error while fetching tick time')
     Sentry.captureException(error)
     return null
   }
@@ -61,7 +61,7 @@ export const getCachedTickTimeUTC = async ({ system }: { system?: string } = {})
   return null
 }
 
-export const getGalaxyTickTimeUTC = async () => {
+const getGalaxyTickTimeUTC = async () => {
   const cachedTickTime = await getCachedTickTimeUTC()
   if (cachedTickTime) {
     return cachedTickTime

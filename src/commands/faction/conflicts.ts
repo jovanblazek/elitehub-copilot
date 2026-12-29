@@ -53,18 +53,9 @@ const printConflict = ({
   return [
     {
       name: `${Emojis.system} ${conflict.system}`,
-      value: `${quote(
-        `${
-          isAfterTime({
-            target: conflict.lastUpdate,
-            isAfter: tickTime,
-          })
-            ? `✅`
-            : `❌`
-        } ${getPastTimeDifferenceFromNow({
-          pastTime: conflict.lastUpdate,
-        })}`
-      )}`,
+      value: quote(
+        `${isAfterTime({ target: conflict.lastUpdate, isAfter: tickTime }) ? '✅' : '❌'} ${getPastTimeDifferenceFromNow({ pastTime: conflict.lastUpdate })}`
+      ),
     },
     {
       name: `${inlineCode(targetFaction.daysWon.toString())} - ${guildFaction.shortName}`,
@@ -72,8 +63,8 @@ const printConflict = ({
       inline: true,
     },
     {
-      name: `🏆 ${enemyFaction.stationType ? `${StationTypeEmojis[enemyFaction.stationType]}` : ''} ${enemyFaction.stake || ' ---'}`,
-      value: `💥 ${targetFaction.stationType ? `${StationTypeEmojis[targetFaction.stationType]}` : ''} ${targetFaction.stake || ' ---'}`,
+      name: `🏆 ${enemyFaction.stationType ? StationTypeEmojis[enemyFaction.stationType] : ''} ${enemyFaction.stake || ' ---'}`,
+      value: `💥 ${targetFaction.stationType ? StationTypeEmojis[targetFaction.stationType] : ''} ${targetFaction.stake || ' ---'}`,
       inline: true,
     },
     ...(!isLastConflict || isConflictPending

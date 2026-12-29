@@ -1,12 +1,12 @@
 import { REST, Routes } from 'discord.js'
 import { CommandBuilders } from '../commands'
-import logger from './logger'
-import './environment'
+import logger from '../utils/logger'
+import '../utils/environment'
 
 const { NODE_ENV, BOT_TOKEN, DEV_GUILD_ID, CLIENT_ID } = process.env
 
 const Rest = new REST({ version: '10' }).setToken(BOT_TOKEN)
-logger.info('Started refreshing application slash commands.')
+logger.info('[Commands] Started refreshing application slash commands.')
 
 Rest.put(
   NODE_ENV === 'production'
@@ -15,10 +15,10 @@ Rest.put(
   { body: CommandBuilders }
 )
   .then(() => {
-    logger.info('Successfully reloaded application slash commands.')
+    logger.info('[Commands] Successfully reloaded application slash commands.')
     process.exit(0)
   })
-  .catch((error) => {
-    logger.error('Failed to reload application slash commands.', error)
+  .catch((error: unknown) => {
+    logger.error(error, '[Commands] Failed to reload application slash commands.')
     process.exit(1)
   })

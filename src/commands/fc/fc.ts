@@ -35,7 +35,7 @@ const FC: Command = {
     )
     .addSubcommand((subcommand) =>
       subcommand
-        .setName(FCSubcommands.cancelJump as string)
+        .setName(FCSubcommands.cancelJump)
         .setDescription('Cancel all fleet carrier jumps in this channel')
     ),
   handler: async ({ interaction, context }) => {
@@ -44,12 +44,10 @@ const FC: Command = {
       subcommand === FCSubcommands.cancelJump ? { flags: [MessageFlags.Ephemeral] } : undefined
     )
     if (!interaction.guildId) {
-      logger.error('Discord guild id not found while calling fc command.')
+      logger.error('[FC] Discord guild id not found while calling fc command.')
       throw new InteractionError({ locale: context.locale })
     }
-    if (SubcommandHandlers[subcommand]) {
-      await SubcommandHandlers[subcommand]({ interaction, context })
-    }
+    await SubcommandHandlers[subcommand]({ interaction, context })
   },
 }
 

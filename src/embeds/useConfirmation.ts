@@ -5,7 +5,13 @@ import type {
   MessageActionRowComponentBuilder,
   WebhookMessageEditOptions,
 } from 'discord.js'
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js'
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+  MessageFlags,
+} from 'discord.js'
 import L from '../i18n/i18n-node'
 import type { Locales } from '../i18n/i18n-types'
 import logger from '../utils/logger'
@@ -47,8 +53,7 @@ export const useConfirmation = async ({
     time: BUTTON_INTERACTION_TIME,
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  collector.on('collect', async (buttonInteraction) => {
+  const handleButton = async (buttonInteraction: ButtonInteraction<CacheType>) => {
     try {
       if (buttonInteraction.user.id === interaction.user.id) {
         if (buttonInteraction.customId === ButtonNames.YES) {
@@ -59,20 +64,19 @@ export const useConfirmation = async ({
       } else {
         await buttonInteraction.reply({
           content: L[locale].error.buttonsDisabled(),
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         })
       }
     } catch (error) {
-      logger.error(error)
+      logger.error(error, '[Confirmation] Error while handling a button')
       await buttonInteraction.reply({
         content: L[locale].error.unknown(),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       })
     }
-  })
+  }
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  collector.on('end', async () => {
+  const removeButtons = async () => {
     try {
       const { embeds } = await interaction.fetchReply()
       await interaction.editReply({
@@ -80,7 +84,14 @@ export const useConfirmation = async ({
         components: [],
       })
     } catch (error) {
-      logger.warn(error, 'Error while removing confirmation buttons')
+      logger.warn(error, '[Confirmation] Error while removing buttons')
     }
+  }
+
+  collector.on('collect', (buttonInteraction) => {
+    void handleButton(buttonInteraction)
+  })
+  collector.on('end', () => {
+    void removeButtons()
   })
 }

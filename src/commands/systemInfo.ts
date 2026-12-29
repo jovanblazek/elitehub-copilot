@@ -24,16 +24,18 @@ type Faction = {
 
 type EdsmResponse = {
   name: string
-  factions: Faction[]
+  /** Not present in every response. */
+  factions?: Faction[]
 }
 
 const parseSystemData = (response: EdsmResponse) => {
-  const { name: systemName, factions } = response
-  if (!factions || !factions.length) {
+  const { name: systemName, factions = [] } = response
+  const [firstFaction] = factions
+  if (!firstFaction) {
     return null
   }
 
-  const lastUpdate = dayjs.unix(factions[0].lastUpdate).utc()
+  const lastUpdate = dayjs.unix(firstFaction.lastUpdate).utc()
 
   const realFactions = factions.filter(({ influence }) => influence > 0)
   const systemData = realFactions.map(({ name, influence, activeStates, pendingStates }) => ({
@@ -109,7 +111,7 @@ const SystemInfo: Command = {
     embed.addFields(
       systemData.map((faction) => ({
         name: `${faction.influence}% - ${faction.name}`,
-        value: `${getStates(faction)}`,
+        value: getStates(faction),
         inline: false,
       }))
     )

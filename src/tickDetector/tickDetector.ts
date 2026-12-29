@@ -1,8 +1,7 @@
 import * as Sentry from '@sentry/node'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
-import { bold, hyperlink } from 'discord.js'
-import { ChannelType, type Client } from 'discord.js'
+import { bold, ChannelType, type Client, hyperlink } from 'discord.js'
 import { Subscriber } from 'zeromq'
 import { inflateSync } from 'zlib'
 import { createEmbed } from '../embeds'
@@ -40,12 +39,9 @@ const reportTick = async (client: Client, tickTime: Dayjs) => {
       },
     })
     logger.info(
-      '[Tick Detector] Reporting tick to guilds with ids:',
-      guilds.map(({ id }) => id)
+      { guildIds: guilds.map(({ id }) => id) },
+      '[Tick Detector] Reporting tick to guilds'
     )
-    if (!guilds) {
-      return
-    }
     // This might be an issue later on when many channels are subscribed to the tick
     await Promise.allSettled(
       guilds.map(async ({ tickReportChannelId, timezone, language }) => {
@@ -126,7 +122,7 @@ const processGalaxyTickFromTimestamp = async (
       return
     }
 
-    logger.info(`[Tick Detector] Galaxy tick detected from ${source}`, tickTime.format())
+    logger.info(`[Tick Detector] Galaxy tick detected from ${source}: ${tickTime.format()}`)
     await saveTickTimeToRedis({ tickTime })
     await reportTick(client, tickTime)
   } catch (error) {
@@ -165,6 +161,9 @@ export default async (client: Client) => {
   logger.info(`[Tick Detector] Connected to ${TICK_DETECTOR_URL}`)
 
   for await (const [topic, msg] of socket) {
+    if (!topic || !msg) {
+      continue
+    }
     const topicString = topic.toString()
     try {
       const payloadString = inflateSync(msg).toString()

@@ -20,7 +20,7 @@ declare global {
       REDIS_PASSWORD: string
       REDIS_HOST: string
 
-      ENCRYPTION_KEY: string
+      ENCRYPTION_KEY: string | undefined
 
       // Discord
       CLIENT_ID: string

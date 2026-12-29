@@ -1,6 +1,6 @@
 import { GraphQLClient } from 'graphql-request'
 
-export const ELITEHUB_VAULT_API_URL = 'https://vault.elitehub.eu/graphql'
+const ELITEHUB_VAULT_API_URL = 'https://vault.elitehub.eu/graphql'
 export const ELITEHUB_VAULT_API_KEY_HEADER = 'x-api-key'
 
 export type EliteHubVaultClient = GraphQLClient
@@ -27,11 +27,8 @@ export const createEliteHubVaultClient = () => {
   }
 
   return new GraphQLClient(ELITEHUB_VAULT_API_URL, {
-    headers: {
-      // Use key if set
-      ...(process.env.ELITEHUB_VAULT_API_KEY
-        ? { [ELITEHUB_VAULT_API_KEY_HEADER]: process.env.ELITEHUB_VAULT_API_KEY }
-        : {}),
-    },
+    headers: process.env.ELITEHUB_VAULT_API_KEY
+      ? { [ELITEHUB_VAULT_API_KEY_HEADER]: process.env.ELITEHUB_VAULT_API_KEY }
+      : {},
   })
 }

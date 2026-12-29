@@ -8,11 +8,9 @@ const CodegenConfigObject: CodegenConfig = {
   schema: [
     {
       [ELITEHUB_VAULT_API_URL]: {
-        headers: {
-          ...(process.env.ELITEHUB_VAULT_API_KEY
-            ? { 'x-api-key': process.env.ELITEHUB_VAULT_API_KEY }
-            : {}),
-        },
+        headers: process.env.ELITEHUB_VAULT_API_KEY
+          ? { 'x-api-key': process.env.ELITEHUB_VAULT_API_KEY }
+          : {},
       },
     },
   ],

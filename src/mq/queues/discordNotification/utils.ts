@@ -46,7 +46,7 @@ export const validateGuildFactionsNotificationChannel = (
           guildFaction,
         })
         acc.validGuildFactions.push(guildFaction)
-      } catch (error) {
+      } catch {
         acc.invalidGuildFactions.push(guildFaction)
       }
       return acc
@@ -74,7 +74,7 @@ export const cleanupInvalidNotificationChannels = async (
     await loadTrackedFactionsFromDBToRedis()
     await refreshVaultSseSubscriptions()
   } catch (error) {
-    logger.error(error, 'Failed to cleanup invalid notification channels')
+    logger.error(error, '[Discord Notification] Failed to cleanup invalid notification channels')
     Sentry.captureException(error)
   }
 }

@@ -15,7 +15,9 @@ export const fcJumpHandler: CommandHandler = async ({ interaction, context }) =>
   const minutesUntilJump = interaction.options.getInteger('time', true)
 
   if (!interaction.guildId || !interaction.channelId) {
-    logger.error('Discord guild id or channel id not found while calling fc jump command.')
+    logger.error(
+      '[FC Jump] Discord guild id or channel id not found while calling fc jump command.'
+    )
     throw new InteractionError({ locale: context.locale })
   }
 

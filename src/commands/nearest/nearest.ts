@@ -42,9 +42,7 @@ const Nearest: Command = {
     ),
   handler: async ({ interaction, context }) => {
     const subcommand = interaction.options.getSubcommand() as keyof typeof SubcommandHandlers
-    if (SubcommandHandlers[subcommand]) {
-      await SubcommandHandlers[subcommand]({ interaction, context })
-    }
+    await SubcommandHandlers[subcommand]({ interaction, context })
   },
 }
 

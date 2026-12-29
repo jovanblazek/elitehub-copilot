@@ -1,6 +1,5 @@
 import type { BaseTranslation } from '../i18n-types'
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 const en = {
   error: {
     unknown: 'Unknown error occurred 😞',

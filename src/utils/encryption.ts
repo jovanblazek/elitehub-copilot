@@ -16,6 +16,9 @@ export const encrypt = (text: string): string => {
 
 export const decrypt = (text: string): string => {
   const [saltHex, ivHex, encryptedHex] = text.split(':')
+  if (saltHex === undefined || ivHex === undefined || encryptedHex === undefined) {
+    throw new Error('Encrypted value is not in the salt:iv:data format')
+  }
   const salt = Buffer.from(saltHex, 'hex')
   const iv = Buffer.from(ivHex, 'hex')
   const key = deriveKey(salt)

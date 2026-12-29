@@ -1,14 +1,14 @@
 import { EmbedBuilder } from 'discord.js'
 import { loadNextRemotePaginationPage, type RemotePaginationPage } from '../usePagination'
 
-describe('loadNextRemotePaginationPage', () => {
-  const createPage = (label: string, hasNextPage: boolean, nextCursor: string | null) =>
-    ({
-      embed: new EmbedBuilder().setTitle(label),
-      hasNextPage,
-      nextCursor,
-    }) satisfies RemotePaginationPage
+const createPage = (label: string, hasNextPage: boolean, nextCursor: string | null) =>
+  ({
+    embed: new EmbedBuilder().setTitle(label),
+    hasNextPage,
+    nextCursor,
+  }) satisfies RemotePaginationPage
 
+describe('loadNextRemotePaginationPage', () => {
   it('loads and caches the next page', async () => {
     const remotePages = [createPage('page-1', true, 'cursor-2')]
     const loadPage = jest.fn().mockResolvedValue(createPage('page-2', false, null))
@@ -23,7 +23,7 @@ describe('loadNextRemotePaginationPage', () => {
     expect(result.loaded).toBe(true)
     expect(result.activePageIndex).toBe(1)
     expect(remotePages).toHaveLength(2)
-    expect(remotePages[1].embed.toJSON().title).toBe('page-2')
+    expect(remotePages[1]?.embed.toJSON().title).toBe('page-2')
   })
 
   it('does not fetch when there is no next cursor', async () => {

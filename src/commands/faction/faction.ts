@@ -30,34 +30,32 @@ const Faction: Command = {
   handler: async ({ interaction, context }) => {
     await interaction.deferReply()
     if (!interaction.guildId) {
-      logger.error('Discord guild id not found while calling faction command.')
+      logger.error('[Faction] Discord guild id not found while calling faction command.')
       throw new InteractionError({ locale: context.locale })
     }
     const subcommand = interaction.options.getSubcommand() as keyof typeof SubcommandHandlers
-    if (SubcommandHandlers[subcommand]) {
-      const guildFaction = await Prisma.guildFaction.findFirst({
-        where: {
-          guildId: interaction.guildId,
-        },
-        include: {
-          faction: true,
-        },
+    const guildFaction = await Prisma.guildFaction.findFirst({
+      where: {
+        guildId: interaction.guildId,
+      },
+      include: {
+        faction: true,
+      },
+    })
+    if (!guildFaction) {
+      await interaction.editReply({
+        content: L[context.locale].faction.notSetup(),
       })
-      if (!guildFaction) {
-        await interaction.editReply({
-          content: L[context.locale].faction.notSetup(),
-        })
-        return
-      }
-      await SubcommandHandlers[subcommand]({
-        interaction,
-        context: {
-          ...context,
-          guildFaction,
-          faction: guildFaction.faction,
-        },
-      })
+      return
     }
+    await SubcommandHandlers[subcommand]({
+      interaction,
+      context: {
+        ...context,
+        guildFaction,
+        faction: guildFaction.faction,
+      },
+    })
   },
 }
 

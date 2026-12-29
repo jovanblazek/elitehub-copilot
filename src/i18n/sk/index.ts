@@ -1,6 +1,5 @@
 import type { Translation } from '../i18n-types'
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 const sk = {
   error: {
     unknown: 'Vyskytla sa neznáma chyba 😞',

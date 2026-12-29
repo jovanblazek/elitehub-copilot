@@ -84,13 +84,11 @@ const Copilot: Command = {
   handler: async ({ interaction, context }) => {
     await interaction.deferReply()
     if (!interaction.guildId) {
-      logger.error('Discord guild id not found while calling copilot command.')
+      logger.error('[Copilot] Discord guild id not found while calling copilot command.')
       throw new InteractionError({ locale: context.locale })
     }
     const subcommand = interaction.options.getSubcommand() as keyof typeof SubcommandHandlers
-    if (SubcommandHandlers[subcommand]) {
-      await SubcommandHandlers[subcommand]({ interaction, context })
-    }
+    await SubcommandHandlers[subcommand]({ interaction, context })
   },
 }
 

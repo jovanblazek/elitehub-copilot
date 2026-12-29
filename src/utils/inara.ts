@@ -1,9 +1,7 @@
-import { hyperlink } from 'discord.js'
 import got from 'got'
 import { JSDOM } from 'jsdom'
 import { chunk, get } from 'lodash'
-import { DIVIDER, RankNames, Ranks, StationType, StationTypeEmojis } from '../constants'
-import { createEmbed } from '../embeds'
+import { RankNames, Ranks, StationType } from '../constants'
 import type { InaraEvent, InaraProfile, InaraResponse } from '../types/inara'
 
 const INARA_API_URL = 'https://inara.cz/inapi/v1/'
@@ -34,7 +32,7 @@ export const inaraRequest = async <T>(events: InaraEvent[]) => {
   return response
 }
 
-export const getInaraStationType = (node: ChildNode | null): StationType | null => {
+const getInaraStationType = (node: ChildNode | null): StationType | null => {
   if (!node) {
     return null
   }
@@ -89,42 +87,26 @@ export const scrapeInara = async (url: string, cellsPerRow: number) => {
 
   const rows = chunk(tableCells, cellsPerRow)
 
-  const data: ScrapedInaraData[] = rows.map((row) => ({
-    type: cellsPerRow === 8 ? row[0].textContent : null,
-    stationType: getInaraStationType(
-      row[cellsPerRow === 8 ? 1 : 0].firstElementChild?.firstElementChild ?? null
-    ),
-    station: row[cellsPerRow === 8 ? 1 : 0].textContent ?? '',
-    system: (row[cellsPerRow === 8 ? 2 : 1].textContent ?? '').slice(0, -2), // remove copy icon
-    distanceLs: row[cellsPerRow - 2].textContent ?? '',
-    distanceLy: row[cellsPerRow - 1].firstChild?.nodeValue ?? '',
-  }))
+  return rows.map((row): ScrapedInaraData => {
+    const hasTypeColumn = cellsPerRow === 8
+    const [stationCell, systemCell] = hasTypeColumn ? row.slice(1) : row
 
-  return data
-}
-
-export const generateInaraEmbed = (url: string, data: ScrapedInaraData[], title: string) => {
-  const embed = createEmbed({
-    title,
-    description: `${hyperlink('INARA', url)}\n${DIVIDER}`,
+    return {
+      type: hasTypeColumn ? (row[0]?.textContent ?? null) : null,
+      stationType: getInaraStationType(stationCell?.firstElementChild?.firstElementChild ?? null),
+      station: stationCell?.textContent ?? '',
+      system: (systemCell?.textContent ?? '').slice(0, -2), // remove copy icon
+      distanceLs: row[cellsPerRow - 2]?.textContent ?? '',
+      distanceLy: row[cellsPerRow - 1]?.firstChild?.nodeValue ?? '',
+    }
   })
-
-  data.forEach(({ type, station, system, stationType, distanceLs, distanceLy }) => {
-    embed.addFields([
-      {
-        name: `${type ? `${type} - ` : ''}${system}`,
-        value: `${stationType ? `${StationTypeEmojis[stationType]} ` : ''}${station} - ${distanceLs}\n\`${distanceLy}\`\n`,
-      },
-    ])
-  })
-  return embed
 }
 
 export const parseInaraRanks = (ranks: InaraProfile['commanderRanksPilot']) =>
   ranks.map(({ rankName, rankValue, rankProgress }) => {
-    const rank = Ranks[rankName]
+    const rank: unknown = get(Ranks, rankName)
     return {
-      name: (RankNames[rankName] || rankName) as string,
+      name: get(RankNames, rankName, rankName),
       value: `${get(rank, rankValue, '---')} (${Math.floor(rankProgress * 100)}%)`,
     }
   })

@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": { "node": true, "es2024": true },
+  "options": { "typeAware": true, "denyWarnings": true },
+  "ignorePatterns": [
+    "build/",
+    "coverage/",
+    "src/graphql/generated/",
+    // Written by typesafe-i18n
+    "src/i18n/i18n-*.ts"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "jest"],
+  "jsPlugins": [
+    "./lint-rules/plugin.ts",
+    "eslint-plugin-no-comment-slop",
+    "eslint-plugin-simple-import-sort"
+  ],
+  "rules": {
+    "import/no-unassigned-import": "off",
+    // `L`, `dayjs` and `pino` are used through their default export on purpose.
+    "import/no-named-as-default": "off",
+    "import/no-named-as-default-member": "off",
+    // `noImplicitReturns` in tsconfig checks the same, and it understands exhaustive switches.
+    "typescript/consistent-return": "off",
+    // Queue jobs, database rows and API responses only get their type at runtime. `local/no-unsafe-cast` bans the worst form.
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unsafe-enum-assignment": "off",
+    // Naming a default type argument, or spreading a small object in a `map`, harms nobody.
+    "typescript/no-unnecessary-type-arguments": "off",
+    "oxc/no-map-spread": "off",
+
+    "local/no-commented-out-code": "error",
+    "local/no-disable-comments": "error",
+    "local/no-placeholder-comments": "error",
+    "local/no-restating-comments": "error",
+    "local/no-section-separators": "error",
+    "local/no-step-comments": "error",
+    "no-comment-slop/multiline-jsdoc-format": "error",
+    "no-comment-slop/no-em-dash": "error",
+    "no-comment-slop/no-foreign-syntax": "error",
+    "no-comment-slop/no-jargon": "error",
+    "no-comment-slop/no-prose-semicolon": "error",
+
+    "local/no-unsafe-cast": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": false }
+    ],
+
+    "local/no-dropped-log-arguments": "error",
+    "local/require-log-label": "error",
+    "eslint/no-empty": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/require-await": "error",
+    "typescript/return-await": ["error", "error-handling-correctness-only"],
+
+    "eslint/arrow-body-style": ["error", "as-needed"],
+    "eslint/curly": ["error", "all"],
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/max-lines": ["error", { "max": 400, "skipBlankLines": true, "skipComments": true }],
+    "eslint/no-console": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/prefer-const": "error",
+    "import/no-duplicates": "error",
+    "simple-import-sort/imports": ["error", { "groups": [["^@?\\w", "^\\.", "^[^.]"]] }],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-deprecated": "error"
+  },
+  "overrides": [
+    {
+      // An empty export turns a declaration file into a module.
+      "files": ["**/*.d.ts"],
+      "rules": { "unicorn/require-module-specifiers": "off" }
+    }
+  ]
+}

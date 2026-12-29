@@ -9,7 +9,7 @@ export const buildSseSubscriptions = ({
   factionIds: string[]
   chunkSize?: number
 }): SseSubscription[] => {
-  const uniqueSortedFactionIds = uniq(factionIds).sort((a, b) => a.localeCompare(b))
+  const uniqueSortedFactionIds = uniq(factionIds).toSorted((a, b) => a.localeCompare(b))
 
   return SseEventTypes.flatMap((eventType) =>
     chunk(uniqueSortedFactionIds, chunkSize).map((factionIdsChunk) => ({

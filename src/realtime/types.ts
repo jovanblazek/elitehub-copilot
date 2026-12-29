@@ -18,7 +18,7 @@ const BaseFactionStateChangedEventSchema = z.object({
   timestamp: z.iso.datetime(),
 })
 
-export const FactionStateChangedEventSchema = z.discriminatedUnion('stateKind', [
+const FactionStateChangedEventSchema = z.discriminatedUnion('stateKind', [
   BaseFactionStateChangedEventSchema.extend({
     stateKind: z.literal('state'),
   }),
@@ -28,7 +28,7 @@ export const FactionStateChangedEventSchema = z.discriminatedUnion('stateKind', 
   }),
 ])
 
-export const FactionControlThreatChangedEventSchema = z.object({
+const FactionControlThreatChangedEventSchema = z.object({
   event: z.literal('factionControlThreatChanged'),
   factionId: z.uuid(),
   systemId: z.uuid(),

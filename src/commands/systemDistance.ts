@@ -41,8 +41,8 @@ const SystemDistance: Command = {
   handler: async ({ interaction, context: { locale } }) => {
     await interaction.deferReply()
 
-    const system1 = interaction.options.getString('from')!
-    const system2 = interaction.options.getString('to')!
+    const system1 = interaction.options.getString('from', true)
+    const system2 = interaction.options.getString('to', true)
 
     const coords1 = await getSystemCoords(system1)
     const coords2 = await getSystemCoords(system2)

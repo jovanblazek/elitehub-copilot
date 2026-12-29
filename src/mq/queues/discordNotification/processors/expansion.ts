@@ -75,7 +75,7 @@ const generateEmbed = async ({
     try {
       possibleExpansionOrigins = await getPossibleExpansionOrigins({ faction })
     } catch (error) {
-      logger.error(error, 'Error getting possible expansion origins')
+      logger.error(error, '[Discord Notification] Error getting possible expansion origins')
     }
 
     if (isCurrentSystemPossibleExpansionOrigin) {
