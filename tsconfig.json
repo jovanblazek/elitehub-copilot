@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
-    "module": "nodenext",
+    "module": "commonjs",
+    "moduleResolution": "bundler",
     "lib": ["ES2023"],
+    "types": ["node", "jest"],
     "outDir": "build",
     "removeComments": true,
     "target": "ES2022",
@@ -16,5 +18,5 @@
     "noUnusedParameters": true
   },
   "include": ["./**/*.ts"],
-  "exclude": ["node_modules", "build", "lint-rules", "src/i18n/i18n-util.async.ts"]
+  "exclude": ["node_modules", "build", "lint-rules"]
 }

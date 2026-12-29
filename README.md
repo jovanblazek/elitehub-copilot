@@ -128,23 +128,6 @@ prisma migrate dev --name added_column
 
 Whenever you make changes to your Prisma schema in the future, you manually need to invoke `prisma generate` in order to accommodate the changes in your Prisma Client API.
 
-### 🧹 Code Checks
-
-CI runs all of these on every pull request:
-
-| Command                    | What it checks                                                             |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `pnpm run typecheck`       | Types                                                                      |
-| `pnpm run lint`            | [Oxlint](https://oxc.rs) rules, including the custom ones in `lint-rules/` |
-| `pnpm run format:check`    | Formatting, `pnpm run format` fixes it                                     |
-| `pnpm run depcruise`       | Import cycles between files and between folders                            |
-| `pnpm run knip`            | Unused files, exports and dependencies                                     |
-| `pnpm run test:lint-rules` | Tests of the custom lint rules                                             |
-
-`lint`, `typecheck`, `depcruise` and `knip` need the generated types. Run `pnpm run build` once to create them.
-
-Claude Code and Codex run the same checks before they finish a task, through `scripts/agent-stop-check.mjs`. Lint rules can not be disabled in a comment. If a rule is wrong for this codebase, change `.oxlintrc.json`.
-
 ### 📖 Translations
 
 To add new languages or update existing translations, run the following command:

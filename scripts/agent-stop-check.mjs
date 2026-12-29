@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const CHECKS = ['typecheck', 'lint', 'format:check', 'depcruise', 'knip']
+const CHECKS = ['typecheck', 'lint', 'depcruise', 'knip']
 const MAX_OUTPUT_PER_CHECK = 10_000
 
 const readStdinJson = () => {

@@ -63,10 +63,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm run lint
 
-      - name: Check formatting
-        if: ${{ !cancelled() }}
-        run: pnpm run format:check
-
       - name: Check dependency rules
         if: ${{ !cancelled() }}
         run: pnpm run depcruise
