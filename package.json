@@ -70,7 +70,7 @@
     "@types/jsdom": "^21.1.7",
     "@types/koa": "^2.15.0",
     "@types/lodash": "^4.17.15",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.12",
     "conventional-changelog-conventionalcommits": "^8.0.0",
     "copyfiles": "^2.4.1",
     "dependency-cruiser": "18.9.1",
@@ -90,9 +90,9 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": "^24.22.1"
+    "node": "^26.15.1"
   },
-  "packageManager": "pnpm@9.15.5",
+  "packageManager": "pnpm@12.31.0",
   "release": {
     "branches": [
       "main"

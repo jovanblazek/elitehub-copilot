@@ -14,16 +14,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         name: Install pnpm
         with:
-          version: 9.15.5
+          version: 12.31.0
           run_install: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.22.1"
+          node-version: "26.15.1"
           cache: 'pnpm'
       
       - name: Get pnpm store directory
