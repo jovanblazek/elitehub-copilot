@@ -14,7 +14,7 @@
     "suspicious": "error",
     "perf": "error"
   },
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "jest"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "vitest"],
   "jsPlugins": [
     "./lint-rules/plugin.ts",
     "eslint-plugin-no-comment-slop",
@@ -33,6 +33,8 @@
     // Naming a default type argument, or spreading a small object in a `map`, harms nobody.
     "typescript/no-unnecessary-type-arguments": "off",
     "oxc/no-map-spread": "off",
+    // The function under test already checks the type of a mock passed to it.
+    "vitest/require-mock-type-parameters": "off",
 
     "local/no-commented-out-code": "error",
     "local/no-disable-comments": "error",

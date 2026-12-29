@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js'
+import { describe, expect, it, vi } from 'vitest'
 import { loadNextRemotePaginationPage, type RemotePaginationPage } from '../usePagination'
 
 const createPage = (label: string, hasNextPage: boolean, nextCursor: string | null) =>
@@ -11,7 +12,7 @@ const createPage = (label: string, hasNextPage: boolean, nextCursor: string | nu
 describe('loadNextRemotePaginationPage', () => {
   it('loads and caches the next page', async () => {
     const remotePages = [createPage('page-1', true, 'cursor-2')]
-    const loadPage = jest.fn().mockResolvedValue(createPage('page-2', false, null))
+    const loadPage = vi.fn().mockResolvedValue(createPage('page-2', false, null))
 
     const result = await loadNextRemotePaginationPage({
       remotePages,
@@ -28,7 +29,7 @@ describe('loadNextRemotePaginationPage', () => {
 
   it('does not fetch when there is no next cursor', async () => {
     const remotePages = [createPage('page-1', false, null)]
-    const loadPage = jest.fn()
+    const loadPage = vi.fn()
 
     const result = await loadNextRemotePaginationPage({
       remotePages,
@@ -47,7 +48,7 @@ describe('loadNextRemotePaginationPage', () => {
       createPage('page-1', true, 'cursor-2'),
       createPage('page-2', true, 'cursor-3'),
     ]
-    const loadPage = jest.fn().mockResolvedValue(createPage('page-3', false, null))
+    const loadPage = vi.fn().mockResolvedValue(createPage('page-3', false, null))
 
     const result = await loadNextRemotePaginationPage({
       remotePages,

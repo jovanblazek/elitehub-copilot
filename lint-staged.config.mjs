@@ -1,1 +1,1 @@
-export default { '*.{js,mjs,cjs,ts}': 'prettier --write' }
+export default { '*.{js,mjs,cjs,ts,mts}': 'prettier --write' }

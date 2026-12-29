@@ -3,7 +3,7 @@
     "module": "commonjs",
     "moduleResolution": "bundler",
     "lib": ["ES2023"],
-    "types": ["node", "jest"],
+    "types": ["node"],
     "outDir": "build",
     "removeComments": true,
     "target": "ES2022",

@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { buildSseSubscriptions } from '../utils'
 
 describe('realtime utils', () => {
