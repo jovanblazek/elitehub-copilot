@@ -7,8 +7,9 @@ import type {
 
 type ConflictFaction = {
   name: string
-  stake: string
-  wonDays: number
+  /** Null when Vault no longer has the conflict, as are the won days. */
+  stake: string | null
+  wonDays: number | null
   stationType: StationType | null
 }
 
