@@ -1,5 +1,3 @@
-import type { Ranks } from '../constants'
-
 export type InaraEvent = {
   eventCustomID?: number
   eventName: string
@@ -11,7 +9,8 @@ export type InaraResponse<T> = {
   header: {
     eventStatus: number
   }
-  events: {
+  /** Not present when Inara rejects the whole request. */
+  events?: {
     eventCustomID?: number
     eventStatus: number
     eventStatusText?: string
@@ -24,7 +23,7 @@ export type InaraProfile = {
   userName: string
   commanderName: string
   commanderRanksPilot: {
-    rankName: keyof typeof Ranks
+    rankName: string
     rankValue: number
     rankProgress: number
   }[]

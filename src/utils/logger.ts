@@ -3,7 +3,6 @@ import './environment'
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production'
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 const logger = pino({
   level: IS_PRODUCTION ? 'info' : 'debug',
   enabled: process.env.NODE_ENV !== 'test',

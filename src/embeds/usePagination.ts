@@ -5,13 +5,19 @@ import type {
   EmbedBuilder,
   MessageActionRowComponentBuilder,
 } from 'discord.js'
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js'
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+  MessageFlags,
+} from 'discord.js'
 import { PAGINATION_COLLECTION_TIME, PaginationButtonNames } from '../constants'
 import L from '../i18n/i18n-node'
 import type { Locales } from '../i18n/i18n-types'
 import logger from '../utils/logger'
 
-export const createPaginationButtons = ({
+const createPaginationButtons = ({
   canGoLeft,
   canGoRight,
 }: {
@@ -37,6 +43,14 @@ export interface RemotePaginationPage {
   nextCursor: string | null
 }
 
+const getPage = <T>(pages: T[], index: number) => {
+  const page = pages[index]
+  if (page === undefined) {
+    throw new Error(`Page ${index} does not exist`)
+  }
+  return page
+}
+
 export const loadNextRemotePaginationPage = async ({
   remotePages,
   activePageIndex,
@@ -46,7 +60,7 @@ export const loadNextRemotePaginationPage = async ({
   activePageIndex: number
   loadPage: (cursor: string) => Promise<RemotePaginationPage>
 }) => {
-  const currentPage = remotePages[activePageIndex]
+  const currentPage = getPage(remotePages, activePageIndex)
 
   if (!currentPage.hasNextPage || !currentPage.nextCursor) {
     return {
@@ -101,7 +115,7 @@ const createStaticPaginationSession = ({ embeds }: StaticUsePaginationProps): Pa
   let activePageIndex = 0
 
   return {
-    getCurrentEmbed: () => embeds[activePageIndex],
+    getCurrentEmbed: () => getPage(embeds, activePageIndex),
     isOnlyOnePage: () => embeds.length === 1,
     canGoLeft: () => activePageIndex > 0,
     canGoRight: () => activePageIndex < embeds.length - 1,
@@ -133,11 +147,11 @@ const createRemotePaginationSession = ({
   let isLoadingNextPage = false
 
   return {
-    getCurrentEmbed: () => remotePages[activePageIndex].embed,
-    isOnlyOnePage: () => !remotePages[0].hasNextPage,
+    getCurrentEmbed: () => getPage(remotePages, activePageIndex).embed,
+    isOnlyOnePage: () => !initialPage.hasNextPage,
     canGoLeft: () => activePageIndex > 0,
     canGoRight: () => {
-      const currentPage = remotePages[activePageIndex]
+      const currentPage = getPage(remotePages, activePageIndex)
       return activePageIndex < remotePages.length - 1 || currentPage.hasNextPage
     },
     moveLeft: () => {
@@ -154,7 +168,7 @@ const createRemotePaginationSession = ({
         return true
       }
 
-      const currentPage = remotePages[activePageIndex]
+      const currentPage = getPage(remotePages, activePageIndex)
       if (!currentPage.hasNextPage || !currentPage.nextCursor) {
         return false
       }
@@ -225,7 +239,7 @@ const handlePaginationButton = async ({
   if (buttonInteraction.user.id !== interaction.user.id) {
     await buttonInteraction.reply({
       content: L[locale].error.buttonsDisabled(),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
     return
   }
@@ -273,7 +287,7 @@ export const usePagination = async ({
   time = PAGINATION_COLLECTION_TIME,
   ...props
 }: UsePaginationProps) => {
-  const session = createPaginationSession(props as PaginationModeProps)
+  const session = createPaginationSession(props)
   const reply = await interaction.editReply({
     embeds: [session.getCurrentEmbed()],
     components: getPaginationComponents(session),
@@ -288,8 +302,7 @@ export const usePagination = async ({
     time,
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  collector.on('collect', async (buttonInteraction) => {
+  const handleButton = async (buttonInteraction: ButtonInteraction) => {
     try {
       await handlePaginationButton({
         buttonInteraction,
@@ -298,20 +311,25 @@ export const usePagination = async ({
         session,
       })
     } catch (error) {
-      logger.error(error, 'Error while collecting pagination buttons')
+      logger.error(error, '[Pagination] Error while handling a button')
     }
-  })
+  }
 
-  // removes buttons when done collecting
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  collector.on('end', async () => {
+  const removeButtons = async () => {
     try {
       await interaction.editReply({
         embeds: [session.getCurrentEmbed()],
         components: [],
       })
     } catch (error) {
-      logger.warn(error, 'Error while removing pagination buttons')
+      logger.warn(error, '[Pagination] Error while removing buttons')
     }
+  }
+
+  collector.on('collect', (buttonInteraction) => {
+    void handleButton(buttonInteraction)
+  })
+  collector.on('end', () => {
+    void removeButtons()
   })
 }

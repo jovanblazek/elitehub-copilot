@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent-stop-check.mjs\"",
+            "timeout": 300,
+            "statusMessage": "Running code checks"
+          }
+        ]
+      }
+    ]
+  }
+}

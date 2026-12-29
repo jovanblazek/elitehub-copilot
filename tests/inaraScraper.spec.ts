@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest'
 import { scrapeInara } from '../src/utils'
 
 const NO_RECORDS_URL =
@@ -21,13 +22,12 @@ const URLS = {
 // Mock the redis module
 // NOTE: This is a hack to avoid the redis module from being loaded
 // I am lazy to do it properly because there are only a few test files
-jest.mock('../src/utils/redis', () => ({
-  getTrackedFactions: jest.fn(),
+vi.mock('../src/utils/redis', () => ({
   Redis: {
-    exists: jest.fn(),
-    set: jest.fn(),
-    get: jest.fn(),
-    del: jest.fn(),
+    exists: vi.fn(),
+    set: vi.fn(),
+    get: vi.fn(),
+    del: vi.fn(),
   },
 }))
 

@@ -11,13 +11,13 @@ type ActiveConnection = {
   eventSource: EventSource
 }
 
-async function handleVaultSseMessage<T extends SseEventType>({
+async function handleVaultSseMessage({
   eventType,
   connectionKey,
   factionIds,
   event,
 }: {
-  eventType: T
+  eventType: SseEventType
   connectionKey: string
   factionIds: string[]
   event: MessageEvent<string>
@@ -94,19 +94,19 @@ function createVaultEventSource(subscription: SseSubscription) {
       }),
   })
 
-  eventSource.onopen = () => {
+  eventSource.addEventListener('open', () => {
     logger.info(
       `[Vault SSE] Opened ${eventType} connection for ${factionIds.length} faction(s): ${connectionKey}`
     )
-  }
+  })
 
-  eventSource.onerror = (error: ErrorEvent) => {
+  eventSource.addEventListener('error', (error: ErrorEvent) => {
     logger.warn(
       `[Vault SSE] ${connectionKey} error${error.code ? ` (${error.code})` : ''}: ${
         error.message || 'unknown'
       }`
     )
-  }
+  })
 
   eventSource.addEventListener(eventType, (event) => {
     void handleVaultSseMessage({

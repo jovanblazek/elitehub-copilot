@@ -14,7 +14,7 @@ env:
   NODE_ENV: test
 
 jobs:
-  test-jest:
+  test:
     runs-on: ubuntu-latest
 
     strategy:
@@ -56,5 +56,25 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm run lint
+
+      - name: Check dependency rules
+        if: ${{ !cancelled() }}
+        run: pnpm run depcruise
+
+      - name: Check for unused code
+        if: ${{ !cancelled() }}
+        run: pnpm run knip
+
+      - name: Test lint rules
+        if: ${{ !cancelled() }}
+        run: pnpm run test:lint-rules
+
       - name: Test
+        if: ${{ !cancelled() }}
         run: pnpm run test

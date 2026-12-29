@@ -43,19 +43,20 @@ const CommanderProfile: Command = {
       },
     ])
 
-    if (!inaraResponse || inaraResponse.header.eventStatus !== 200) {
+    const inaraEvent = inaraResponse.events?.[0]
+    if (inaraResponse.header.eventStatus !== 200 || !inaraEvent) {
       await interaction.editReply({
         content: L[locale].error.general(),
       })
       return
     }
-    if (inaraResponse.events[0].eventStatus === 204) {
+    if (inaraEvent.eventStatus === 204) {
       await interaction.editReply({
         content: L[locale].commanderProfile.notFound(),
       })
       return
     }
-    const inaraProfile = inaraResponse.events[0].eventData
+    const inaraProfile = inaraEvent.eventData
     const ranks = parseInaraRanks(inaraProfile.commanderRanksPilot)
     const rankEmbedFields = ranks.map((rank) => ({
       ...rank,
@@ -68,16 +69,17 @@ const CommanderProfile: Command = {
       title: `CMDR ${inaraProfile.userName}`,
     })
       .setURL(inaraProfile.inaraURL)
-      .setThumbnail(inaraProfile?.avatarImageURL || FALLBACK_CMDR_AVATAR_URL)
+      .setThumbnail(inaraProfile.avatarImageURL || FALLBACK_CMDR_AVATAR_URL)
       .addFields(rankEmbedFields)
       .setTimestamp()
 
-    if (cmdrCredits?.credits) {
+    const balance = cmdrCredits?.credits?.[0]?.balance
+    if (balance !== undefined) {
       embed
         .addFields([
           {
             name: 'Balance',
-            value: `${addCommasToNumber(cmdrCredits.credits[0].balance)} Cr`,
+            value: `${addCommasToNumber(balance)} Cr`,
             inline: true,
           },
         ])

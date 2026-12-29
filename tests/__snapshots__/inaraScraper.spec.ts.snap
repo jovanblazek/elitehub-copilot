@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Inara scraper should return broker data: Tech broker data snapshot 1`] = `
+exports[`Inara scraper > should return broker data > Tech broker data snapshot 1`] = `
 {
   "distanceLs": StringContaining "Ls",
   "distanceLy": StringContaining "Ly",
@@ -11,7 +11,7 @@ exports[`Inara scraper should return broker data: Tech broker data snapshot 1`] 
 }
 `;
 
-exports[`Inara scraper should return factors data: Interstellar factors data snapshot 1`] = `
+exports[`Inara scraper > should return factors data > Interstellar factors data snapshot 1`] = `
 {
   "distanceLs": StringContaining "Ls",
   "distanceLy": StringContaining "Ly",
@@ -22,7 +22,7 @@ exports[`Inara scraper should return factors data: Interstellar factors data sna
 }
 `;
 
-exports[`Inara scraper should return trader data: Material trader data snapshot 1`] = `
+exports[`Inara scraper > should return trader data > Material trader data snapshot 1`] = `
 {
   "distanceLs": StringContaining "Ls",
   "distanceLy": StringContaining "Ly",

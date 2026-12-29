@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { describe, expect, it } from 'vitest'
 import { isConflictState, isSystemInConflict } from '../systems'
 
 describe('faction systems helpers', () => {

@@ -3,9 +3,10 @@ import { SystemNotFoundError } from '../../classes'
 import { usePagination } from '../../embeds'
 import L from '../../i18n/i18n-node'
 import type { ScrapedInaraData } from '../../utils'
-import { generateInaraEmbed, scrapeInara } from '../../utils'
+import { scrapeInara } from '../../utils'
 import type { CommandHandler } from '../types'
 import { PARAMS } from './constants'
+import { generateInaraEmbed } from './embed'
 
 const CELLS_PER_ROW = 8
 const PAGE_COUNT = 3

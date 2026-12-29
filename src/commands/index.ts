@@ -14,7 +14,7 @@ type CommandHandlersType = {
   [key: string]: (args: CommandHandlerArgs) => Promise<void>
 }
 
-export const Commands = {
+const Commands = {
   systemDistance,
   tick,
   systemInfo,

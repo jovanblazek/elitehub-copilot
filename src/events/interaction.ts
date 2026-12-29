@@ -2,17 +2,14 @@ import * as Sentry from '@sentry/node'
 import dayjs from 'dayjs'
 import type { Interaction } from 'discord.js'
 import { CommandHandlers } from '../commands'
-import type { Locales } from '../i18n/i18n-types'
-import { baseLocale } from '../i18n/i18n-util'
+import { baseLocale, isLocale } from '../i18n/i18n-util'
 import { errorHandler, Prisma } from '../utils'
 import logger from '../utils/logger'
 import { Posthog } from '../utils/posthog'
 import { onGuildJoin } from './guild'
 
-const getGuildFromDb = ({ guildId }: { guildId: string }) =>
-  Prisma.guild.findFirst({
-    where: { id: guildId },
-  })
+const getGuildFromDb = async ({ guildId }: { guildId: string | null }) =>
+  guildId ? Prisma.guild.findFirst({ where: { id: guildId } }) : null
 
 export const onInteractionCreate = async (interaction: Interaction) => {
   if (!interaction.isChatInputCommand()) {
@@ -46,9 +43,9 @@ export const onInteractionCreate = async (interaction: Interaction) => {
   let errorType: string | null = null
 
   try {
-    let guild = await getGuildFromDb({ guildId: interaction.guildId! })
-    if (!guild && interaction?.guild?.id) {
-      logger.warn(`Guild not found for guildId '${interaction.guildId}', joining...`)
+    let guild = await getGuildFromDb({ guildId: interaction.guildId })
+    if (!guild && interaction.guild?.id) {
+      logger.warn(`[Interaction] Guild not found for guildId '${interaction.guildId}', joining...`)
       await onGuildJoin(interaction.guild)
       guild = await getGuildFromDb({ guildId: interaction.guild.id })
     }
@@ -57,7 +54,7 @@ export const onInteractionCreate = async (interaction: Interaction) => {
       await handler({
         interaction,
         context: {
-          locale: (guild.language as Locales) || baseLocale,
+          locale: isLocale(guild.language) ? guild.language : baseLocale,
           timezone: guild.timezone || 'UTC',
         },
       })
@@ -70,7 +67,6 @@ export const onInteractionCreate = async (interaction: Interaction) => {
     errorType = error instanceof Error ? error.constructor.name : 'UnknownError'
     await errorHandler(error, interaction, commandName)
   } finally {
-    // Track command usage analytics
     const executionTime = Date.now() - startTime
     const subcommand = interaction.options.getSubcommand(false)
 
@@ -82,7 +78,7 @@ export const onInteractionCreate = async (interaction: Interaction) => {
     try {
       ;[userProfile, guild] = await Promise.all([
         Prisma.user.findFirst({ where: { id: interaction.user.id } }),
-        getGuildFromDb({ guildId: interaction.guildId! }),
+        getGuildFromDb({ guildId: interaction.guildId }),
       ])
 
       if (guild) {
@@ -92,7 +88,7 @@ export const onInteractionCreate = async (interaction: Interaction) => {
         })
       }
     } catch (analyticsError) {
-      logger.warn('Error fetching data for analytics', analyticsError)
+      logger.warn(analyticsError, '[Interaction] Error fetching data for analytics')
     }
 
     Posthog.capture({
@@ -111,7 +107,7 @@ export const onInteractionCreate = async (interaction: Interaction) => {
         error_type: errorType,
         has_profile_setup: !!userProfile,
         has_faction_setup: !!guildFaction,
-        faction_name: guildFaction?.faction?.name || null,
+        faction_name: guildFaction?.faction.name || null,
         notification_channel_configured: !!guildFaction?.notificationChannelId,
         interaction_id: interaction.id,
         channel_type: interaction.channel?.type,

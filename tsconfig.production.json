@@ -3,16 +3,13 @@
   "compilerOptions": {
     "rootDir": "src"
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts"
-  ],
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": [
     "node_modules/**/*",
     "build",
     "**/*.test.*",
     "**/*.spec.*",
     "./tests/__snapshots__",
-    "./tests/*",
+    "./tests/*"
   ]
 }

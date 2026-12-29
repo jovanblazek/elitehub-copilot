@@ -32,7 +32,7 @@ const Setup: Command = {
     )
     .addSubcommand((subcommand) =>
       subcommand
-        .setName(SetupSubcommands.remove as string)
+        .setName(SetupSubcommands.remove)
         .setDescription('Remove data from your profile')
         .addBooleanOption((option) =>
           option.setName('fleet_carrier').setDescription('Remove fleet carrier').setRequired(false)
@@ -41,9 +41,7 @@ const Setup: Command = {
   handler: async ({ interaction, context }) => {
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] })
     const subcommand = interaction.options.getSubcommand() as keyof typeof SubcommandHandlers
-    if (SubcommandHandlers[subcommand]) {
-      await SubcommandHandlers[subcommand]({ interaction, context })
-    }
+    await SubcommandHandlers[subcommand]({ interaction, context })
   },
 }
 

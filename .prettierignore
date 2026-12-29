@@ -2,3 +2,4 @@ build/
 coverage/
 node_modules/
 src/graphql/generated/
+src/i18n/i18n-*.ts

@@ -84,7 +84,7 @@ const getFactionAndSystemNameFallback = async ({
 
   return {
     factionName: trackedFaction?.name ?? null,
-    systemName: systemNameResponse?.system?.name ?? null,
+    systemName: systemNameResponse.system?.name ?? null,
   }
 }
 
@@ -108,9 +108,9 @@ export const buildNonConflictFactionStateNotification = async ({
     systemId: nonConflictPayload.systemId,
   })
 
-  const factionName = currentFactionState?.factionState?.faction?.name
-  const systemName = currentFactionState?.factionState?.system?.name
-  const factionInfluence = currentFactionState?.factionState?.influence
+  const factionName = currentFactionState.factionState?.faction?.name
+  const systemName = currentFactionState.factionState?.system?.name
+  const factionInfluence = currentFactionState.factionState?.influence
 
   if (factionName && systemName && factionInfluence !== undefined) {
     return buildNonConflictStateNotification({

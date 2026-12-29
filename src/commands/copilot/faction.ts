@@ -18,13 +18,15 @@ export const copilotFactionHandler: CommandHandler = async ({
     return // We should never get here as this check is done in the parent command
   }
 
-  const factionNameInput = interaction.options.getString('name')!
-  const factionShorthand = interaction.options.getString('shorthand')!
+  const factionNameInput = interaction.options.getString('name', true)
+  const factionShorthand = interaction.options.getString('shorthand', true)
   const notificationChannel = interaction.options.getChannel<
     ChannelType.GuildText | ChannelType.GuildAnnouncement
   >('notification_channel')
 
-  logger.info(`Setting up faction for guild ${guildId}, ${factionNameInput}, ${factionShorthand}`)
+  logger.info(
+    `[Copilot] Setting up faction for guild ${guildId}, ${factionNameInput}, ${factionShorthand}`
+  )
 
   const client = createEliteHubVaultClient()
   const response = await client.request(CopilotFactionByNameDocument, {
@@ -54,7 +56,7 @@ export const copilotFactionHandler: CommandHandler = async ({
             description: L[locale].copilot.faction.confirm.description({
               factionName,
               factionShorthand,
-              allegiance: String(allegiance),
+              allegiance,
               systemsCount: systemFactions.totalCount,
               notificationChannel: notificationChannel?.id ? `<#${notificationChannel.id}>` : '-',
             }),
@@ -74,7 +76,6 @@ export const copilotFactionHandler: CommandHandler = async ({
             },
           })
 
-          // Upsert guild faction
           await trx.guildFaction.upsert({
             where: { guildId },
             create: {

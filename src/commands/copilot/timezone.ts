@@ -13,6 +13,11 @@ export const copilotTimezoneHandler: CommandHandler = async ({
   interaction,
   context: { locale },
 }) => {
+  const { guildId } = interaction
+  if (!guildId) {
+    return // We should never get here as this check is done in the parent command
+  }
+
   const timezone = interaction.options.getString('timezone') || 'UTC'
 
   try {
@@ -31,8 +36,8 @@ export const copilotTimezoneHandler: CommandHandler = async ({
       },
       onConfirm: async (buttonInteraction) => {
         await Prisma.guild.upsert({
-          where: { id: interaction.guildId! },
-          create: { id: interaction.guildId!, timezone },
+          where: { id: guildId },
+          create: { id: guildId, timezone },
           update: { timezone },
         })
 
