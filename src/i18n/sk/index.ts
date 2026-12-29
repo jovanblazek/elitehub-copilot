@@ -70,9 +70,6 @@ const sk = {
   materialTrader: {
     title: 'Material Traderi',
   },
-  interstellarFactors: {
-    title: 'Interstellar Factors',
-  },
   tick: {
     title: 'Posledný Tick',
     wasToday: 'Dnes',

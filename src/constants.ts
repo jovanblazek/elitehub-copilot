@@ -13,7 +13,6 @@ export const CommandNames = {
 export const NearestSubcommands = {
   broker: 'broker',
   trader: 'trader',
-  factors: 'factors',
 } as const
 
 export const FactionSubcommands = {

@@ -70,9 +70,6 @@ const en = {
   materialTrader: {
     title: 'Material Traders',
   },
-  interstellarFactors: {
-    title: 'Interstellar Factors',
-  },
   tick: {
     title: 'Last Tick',
     wasToday: 'Today',

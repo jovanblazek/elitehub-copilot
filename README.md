@@ -58,7 +58,6 @@ The bot also keeps an eye on your faction and sends notifications when important
 | `profile`           | Show off your Elite Dangerous profile.                                |
 | `nearest broker`    | Find nearest tech brokers to your location.                           |
 | `nearest trader`    | Find nearest material traders to your location.                       |
-| `nearest factors`   | Find nearest interstellar factors to your location.                   |
 | `distance`          | Calculate distance between two systems.                               |
 | `tick`              | Get the latest tick time.                                             |
 | `setup profile`     | Setup your Elite Dangerous profile.                                   |

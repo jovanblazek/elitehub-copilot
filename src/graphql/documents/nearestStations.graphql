@@ -1,0 +1,24 @@
+query NearestStations(
+  $referenceSystemId: UUID!
+  $service: StationServiceEnum!
+  $maxDistanceFromStar: Float!
+  $first: Int!
+) {
+  stationsByDistance(
+    referenceSystemId: $referenceSystemId
+    condition: { stationServices: [$service], maxDistanceFromStar: $maxDistanceFromStar }
+    first: $first
+  ) {
+    nodes {
+      name
+      stationType
+      economy
+      economies
+      distanceFromStar
+      system {
+        name
+        distance(referenceSystemId: $referenceSystemId)
+      }
+    }
+  }
+}
