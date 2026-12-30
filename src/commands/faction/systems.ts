@@ -1,5 +1,4 @@
 import type { Dayjs } from 'dayjs'
-import dayjs from 'dayjs'
 import { bold, hyperlink } from 'discord.js'
 import { round } from 'lodash'
 import { DataParseError } from '../../classes'
@@ -11,11 +10,10 @@ import {
   FactionSystemsDocument,
   type FactionSystemsQuery,
 } from '../../graphql/generated/graphql'
-import { getFactionUpdates } from '../../graphql/utils'
 import L from '../../i18n/i18n-node'
 import type { Locales } from '../../i18n/i18n-types'
 import { getTickTime } from '../../utils'
-import { getSystemTickStatusEmoji } from '../../utils/tickStatus'
+import { getVaultSystemTickInfo } from '../../utils/tickStatus'
 import { formatRelativeTime } from '../../utils/time'
 import type { FactionCommandHandler } from './types'
 
@@ -27,7 +25,7 @@ interface ParsedSystemData {
   lastUpdate: Dayjs
   currentInfluence: number
   isInConflict: boolean
-  tickStatus: string
+  tickStatusEmoji: string
 }
 
 const ConflictStates = new Set<FactionStateEnum>(['CivilWar', 'Election', 'War'])
@@ -44,7 +42,7 @@ export const isSystemInConflict = ({
 }) => [...activeStates, ...pendingStates].some(isConflictState)
 
 const formatSystemEntry = (
-  { systemName, currentInfluence, lastUpdate, isInConflict, tickStatus }: ParsedSystemData,
+  { systemName, currentInfluence, lastUpdate, isInConflict, tickStatusEmoji }: ParsedSystemData,
   index: number,
   locale: Locales
 ): string => {
@@ -53,7 +51,7 @@ const formatSystemEntry = (
   const lines = [
     `${index + 1}. ${bold(`${currentInfluence}% - ${hyperlink(systemName, systemInaraUrl)}`)}`,
     isInConflict ? L[locale].faction.systems.inConflict() : '',
-    `> ${tickStatus} ${formatRelativeTime(lastUpdate)}`,
+    `> ${tickStatusEmoji} ${formatRelativeTime(lastUpdate)}`,
   ]
 
   return lines.filter(Boolean).join('\n')
@@ -117,16 +115,9 @@ const createSystemPage = ({
         return null
       }
 
-      const lastUpdate = dayjs.utc(String(node.system.updatedAt))
-
       return {
         systemName: node.system.name,
-        lastUpdate,
-        tickStatus: getSystemTickStatusEmoji({
-          lastUpdate,
-          tickTime,
-          factionUpdates: getFactionUpdates(node.system.factionStates),
-        }),
+        ...getVaultSystemTickInfo({ system: node.system, tickTime }),
         currentInfluence: round(node.influence * 100, INFLUENCE_DECIMAL_PLACES),
         isInConflict: isSystemInConflict({
           activeStates: node.activeStates,

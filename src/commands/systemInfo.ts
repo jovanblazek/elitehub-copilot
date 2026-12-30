@@ -7,11 +7,10 @@ import { CommandNames, DIVIDER } from '../constants'
 import { createEmbed } from '../embeds'
 import { createEliteHubVaultClient } from '../graphql/client'
 import { SystemFactionUpdatesDocument } from '../graphql/generated/graphql'
-import { getFactionUpdates } from '../graphql/utils'
 import L from '../i18n/i18n-node'
 import { getTickTime } from '../utils'
 import logger from '../utils/logger'
-import { getSystemTickStatusEmoji } from '../utils/tickStatus'
+import { getFactionUpdateTimes, getSystemTickStatusEmoji } from '../utils/tickStatus'
 import { formatDateTime, formatRelativeTime } from '../utils/time'
 import type { Command } from './types'
 
@@ -54,13 +53,13 @@ const parseSystemData = (response: EdsmResponse) => {
 }
 
 /** The rest of the command works without Vault, so its errors only make the tick status less exact. */
-const fetchFactionUpdates = async (systemName: string) => {
+const fetchFactionUpdateTimes = async (systemName: string) => {
   try {
     const { systems } = await createEliteHubVaultClient().request(SystemFactionUpdatesDocument, {
       name: systemName,
     })
     const system = systems?.nodes[0]
-    return system ? getFactionUpdates(system.factionStates) : []
+    return system ? getFactionUpdateTimes(system.factionStates) : []
   } catch (error) {
     logger.warn(error, `[System Info] Failed to fetch faction updates of ${systemName}`)
     return []
@@ -113,17 +112,17 @@ const SystemInfo: Command = {
       throw new DataParseError({ locale })
     }
     const { systemName, systemData, lastUpdate } = parsedData
-    const [tickTime, factionUpdates] = await Promise.all([
+    const [tickTime, factionUpdateTimes] = await Promise.all([
       getTickTime({ locale }),
-      fetchFactionUpdates(systemName),
+      fetchFactionUpdateTimes(systemName),
     ])
-    const tickStatus = getSystemTickStatusEmoji({ lastUpdate, tickTime, factionUpdates })
+    const tickStatusEmoji = getSystemTickStatusEmoji({ lastUpdate, tickTime, factionUpdateTimes })
 
     const embed = createEmbed({
       title: L[locale].systemInfo.title({ systemName }),
       description: [
         hyperlink('INARA', `https://inara.cz/starsystem/?search=${systemNameWeb}`),
-        `${tickStatus} ${L[locale].systemInfo.lastUpdate({
+        `${tickStatusEmoji} ${L[locale].systemInfo.lastUpdate({
           time: formatDateTime(lastUpdate),
           relativeTime: formatRelativeTime(lastUpdate),
         })}`,

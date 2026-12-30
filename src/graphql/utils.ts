@@ -13,10 +13,5 @@ const VaultToInternalStationType: Partial<Record<string, StationType>> = {
   PlanetaryPort: StationType.SurfacePort,
 }
 
-/** Input for the tick status of a system. */
-export const getFactionUpdates = (factionStates: {
-  nodes: Array<{ updatedAt: unknown } | null>
-}): string[] => factionStates.nodes.flatMap((node) => (node ? [String(node.updatedAt)] : []))
-
 export const mapVaultStationType = (stationType: string | null): StationType | null =>
   stationType ? (VaultToInternalStationType[stationType] ?? null) : null

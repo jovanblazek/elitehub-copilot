@@ -71,7 +71,6 @@ const getInfomancerTickTime = async () => {
   return tickTime
 }
 
-/** Infomancer is a last resort for when Vault has no recent tick. */
 export const getTickTime = async ({ locale }: { locale: Locales }): Promise<Dayjs> => {
   const vaultTickTime = await getCachedTickTime()
   if (vaultTickTime && !isTickOverdue({ tickTime: vaultTickTime, now: dayjs() })) {

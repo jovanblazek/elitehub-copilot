@@ -32,11 +32,7 @@ export const getTickPhase = ({ tickTime, now }: { tickTime: Dayjs; now: Dayjs })
   return now.isBefore(getNextTickEstimate(tickTime)) ? 'settled' : 'nextDue'
 }
 
-/**
- * - `ticked`: the data already includes the latest tick, so it should not change until the next one.
- * - `pending`: the data was seen during the tick wave and the system may still tick.
- * - `outdated`: the data is older than the latest tick.
- */
+/** `pending` data was seen during the tick wave, so the system may still tick. */
 type SystemTickStatus = 'ticked' | 'pending' | 'outdated'
 
 const SystemTickStatusEmojis = {
@@ -56,13 +52,13 @@ const CLOCK_TOLERANCE_MINUTES = 1
  * as a new state, almost always touch a single one.
  */
 const findSystemTickTime = ({
-  factionUpdates,
+  factionUpdateTimes,
   tickTime,
 }: {
-  factionUpdates: string[]
+  factionUpdateTimes: string[]
   tickTime: Dayjs
 }) =>
-  Object.entries(countBy(factionUpdates))
+  Object.entries(countBy(factionUpdateTimes))
     .filter(([, factionCount]) => factionCount >= MIN_FACTIONS_CHANGED_BY_TICK)
     .map(([updatedAt]) => dayjs.utc(updatedAt))
     .filter((updatedAt) => !updatedAt.isBefore(tickTime))
@@ -72,14 +68,13 @@ const findSystemTickTime = ({
 type SystemTickStatusInput = {
   lastUpdate: Dayjs
   tickTime: Dayjs
-  /** `updatedAt` of every faction in the system. */
-  factionUpdates: string[]
+  factionUpdateTimes: string[]
 }
 
 export const getSystemTickStatus = ({
   lastUpdate,
   tickTime,
-  factionUpdates,
+  factionUpdateTimes,
 }: SystemTickStatusInput): SystemTickStatus => {
   if (lastUpdate.isBefore(tickTime)) {
     return 'outdated'
@@ -87,7 +82,7 @@ export const getSystemTickStatus = ({
   if (!lastUpdate.isBefore(getTickWaveEnd(tickTime))) {
     return 'ticked'
   }
-  const systemTickTime = findSystemTickTime({ factionUpdates, tickTime })
+  const systemTickTime = findSystemTickTime({ factionUpdateTimes, tickTime })
   const isTickIncluded =
     systemTickTime !== undefined &&
     !lastUpdate.isBefore(systemTickTime.subtract(CLOCK_TOLERANCE_MINUTES, 'minute'))
@@ -96,3 +91,26 @@ export const getSystemTickStatus = ({
 
 export const getSystemTickStatusEmoji = (input: SystemTickStatusInput) =>
   SystemTickStatusEmojis[getSystemTickStatus(input)]
+
+type FactionStates = { nodes: Array<{ updatedAt: unknown } | null> }
+
+export const getFactionUpdateTimes = ({ nodes }: FactionStates) =>
+  nodes.flatMap((node) => (node ? [String(node.updatedAt)] : []))
+
+export const getVaultSystemTickInfo = ({
+  system,
+  tickTime,
+}: {
+  system: { updatedAt: unknown; factionStates: FactionStates }
+  tickTime: Dayjs
+}) => {
+  const lastUpdate = dayjs.utc(String(system.updatedAt))
+  return {
+    lastUpdate,
+    tickStatusEmoji: getSystemTickStatusEmoji({
+      lastUpdate,
+      tickTime,
+      factionUpdateTimes: getFactionUpdateTimes(system.factionStates),
+    }),
+  }
+}

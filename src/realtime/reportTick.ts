@@ -16,7 +16,6 @@ export const reportTick = async (client: Client, tickTime: Dayjs) => {
       },
     })
     logger.info({ guildIds: guilds.map(({ id }) => id) }, '[Galaxy Tick] Reporting tick to guilds')
-    // This might be an issue later on when many channels are subscribed to the tick
     await Promise.allSettled(
       guilds.map(async ({ tickReportChannelId, language }) => {
         if (tickReportChannelId) {

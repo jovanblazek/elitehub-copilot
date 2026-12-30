@@ -1,5 +1,4 @@
 import type { Dayjs } from 'dayjs'
-import dayjs from 'dayjs'
 import { hyperlink, inlineCode, quote } from 'discord.js'
 import { DataParseError } from '../../classes'
 import type { StationType } from '../../constants'
@@ -10,10 +9,10 @@ import {
   FactionConflictsDocument,
   type FactionConflictsQuery,
 } from '../../graphql/generated/graphql'
-import { getFactionUpdates, mapVaultStationType } from '../../graphql/utils'
+import { mapVaultStationType } from '../../graphql/utils'
 import L from '../../i18n/i18n-node'
 import { getTickTime } from '../../utils'
-import { getSystemTickStatusEmoji } from '../../utils/tickStatus'
+import { getVaultSystemTickInfo } from '../../utils/tickStatus'
 import { formatRelativeTime } from '../../utils/time'
 import type { FactionCommandHandler } from './types'
 
@@ -30,7 +29,7 @@ type FactionInConflict = {
 type Conflict = {
   system: string
   lastUpdate: Dayjs
-  tickStatus: string
+  tickStatusEmoji: string
   status: string
   type: string
   faction1: FactionInConflict
@@ -53,7 +52,7 @@ const printConflict = ({
   return [
     {
       name: `${Emojis.system} ${conflict.system}`,
-      value: quote(`${conflict.tickStatus} ${formatRelativeTime(conflict.lastUpdate)}`),
+      value: quote(`${conflict.tickStatusEmoji} ${formatRelativeTime(conflict.lastUpdate)}`),
     },
     {
       name: `${inlineCode(targetFaction.daysWon.toString())} - ${guildFaction.shortName}`,
@@ -166,16 +165,10 @@ export const createConflictPage = ({
       }
 
       const isStoredFirst = node.factionId === context.faction.elitehubVaultId
-      const lastUpdate = dayjs.utc(String(node.system.updatedAt))
 
       return {
         system: node.system.name,
-        lastUpdate,
-        tickStatus: getSystemTickStatusEmoji({
-          lastUpdate,
-          tickTime,
-          factionUpdates: getFactionUpdates(node.system.factionStates),
-        }),
+        ...getVaultSystemTickInfo({ system: node.system, tickTime }),
         status: node.status.toLowerCase(),
         type: node.type.toLowerCase(),
         faction1: {

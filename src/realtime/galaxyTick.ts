@@ -20,7 +20,7 @@ const handleGalaxyTick = async ({ client, data }: { client: Client; data: string
     logger.info(`[Galaxy Tick] Detected: ${startedAt}`)
     await cacheTickTime(tickTime)
 
-    // Disable to prevent spam when hot reloading
+    // Hot reloading would spam the channels
     if (process.env.NODE_ENV === 'production') {
       await reportTick(client, tickTime)
     }
