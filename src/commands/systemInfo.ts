@@ -7,7 +7,7 @@ import { CommandNames, DIVIDER } from '../constants'
 import { createEmbed } from '../embeds'
 import L from '../i18n/i18n-node'
 import { getTickTimeInTimezone } from '../utils'
-import { isAfterTime } from '../utils/time'
+import { getPastTimeDifferenceFromNow, isAfterTime } from '../utils/time'
 import type { Command } from './types'
 
 type Faction = {
@@ -95,6 +95,7 @@ const SystemInfo: Command = {
     }
     const { systemName, systemData, lastUpdate } = parsedData
     const tickTime = await getTickTimeInTimezone({ locale, timezone })
+    const relativeLastUpdate = getPastTimeDifferenceFromNow({ pastTime: lastUpdate })
 
     const embed = createEmbed({
       title: L[locale].systemInfo.title({ systemName }),
@@ -104,7 +105,7 @@ const SystemInfo: Command = {
       )}\n${DIVIDER}`,
     }).setFooter({
       text: `${L[locale].systemInfo.lastUpdate({
-        time: lastUpdate.tz(timezone).format('DD.MM.YYYY HH:mm'),
+        time: `${lastUpdate.tz(timezone).format('DD.MM.YYYY HH:mm')} (${relativeLastUpdate})`,
       })} ${isAfterTime({ target: lastUpdate, isAfter: tickTime }) ? `✅` : `❌`}`,
     })
 
