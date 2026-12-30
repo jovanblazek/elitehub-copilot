@@ -1,6 +1,6 @@
 {
   "name": "elitehub-copilot",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Elite Dangerous Discord bot",
   "private": true,
   "scripts": {

@@ -1,3 +1,15 @@
+## [4.2.0](https://github.com/jovanblazek/elitehub-copilot/compare/v4.1.0...v4.2.0) (2026-12-30)
+
+### :sparkles: Features
+
+* Move nearest commands to EliteHub Vault ([#73](https://github.com/jovanblazek/elitehub-copilot/issues/73)) ([56b0ecb](https://github.com/jovanblazek/elitehub-copilot/commit/56b0ecb42f73afc03e9e807acc94c646e1f95e4b))
+
+### :octopus: Miscellaneous Chores
+
+* Add deterministic code checks ([#69](https://github.com/jovanblazek/elitehub-copilot/issues/69)) ([cb9ddfe](https://github.com/jovanblazek/elitehub-copilot/commit/cb9ddfeee8492ddef377a5508586f1ccae82e38c))
+* Upgrade runtime to Node.js 24.22.1 ([#68](https://github.com/jovanblazek/elitehub-copilot/issues/68)) ([3d5c680](https://github.com/jovanblazek/elitehub-copilot/commit/3d5c680976b1e7c3433de07b42517fbcc2db5d71))
+* Upgrade to Node.js 26 and pnpm 12 ([#71](https://github.com/jovanblazek/elitehub-copilot/issues/71)) ([0b364f2](https://github.com/jovanblazek/elitehub-copilot/commit/0b364f23e24e2f96e4fe53c40afd3bb33e321c7b))
+
 ## [4.1.0](https://github.com/jovanblazek/elitehub-copilot/compare/v4.0.1...v4.1.0) (2026-06-28)
 
 ### :sparkles: Features
