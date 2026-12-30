@@ -1,29 +1,31 @@
 query ConflictDetailsByOpponent($factionId: UUID!, $systemId: UUID!, $opponentFactionId: UUID!) {
-  factionConflictByFactionIdAndSystemIdAndOpponentFactionId(
-    factionId: $factionId
-    systemId: $systemId
-    opponentFactionId: $opponentFactionId
+  system(id: $systemId) {
+    name
+  }
+  faction(id: $factionId) {
+    name
+  }
+  opponentFaction: faction(id: $opponentFactionId) {
+    name
+  }
+  factionConflicts(
+    condition: { systemId: $systemId, involvesFactionIds: [$factionId, $opponentFactionId] }
+    first: 1
   ) {
-    faction {
-      name
+    nodes {
+      factionId
+      factionStake
+      factionStakeStation {
+        stationType
+      }
+      factionWonDays
+      opponentStake
+      opponentStakeStation {
+        stationType
+      }
+      opponentWonDays
+      status
+      type
     }
-    factionStakeStation {
-      name
-      stationType
-    }
-    factionWonDays
-    opponentFaction {
-      name
-    }
-    opponentStakeStation {
-      name
-      stationType
-    }
-    opponentWonDays
-    status
-    system {
-      name
-    }
-    type
   }
 }

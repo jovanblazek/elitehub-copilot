@@ -1,8 +1,17 @@
 import type { EliteHubVaultClient } from '../../../../graphql/client'
+import type {
+  ConflictDetailsByOpponentQuery,
+  FactionConflictStatusEnum,
+  FactionConflictTypeEnum,
+} from '../../../../graphql/generated/graphql'
 import { ConflictDetailsByOpponentDocument } from '../../../../graphql/generated/graphql'
 import { mapVaultStationType } from '../../../../graphql/utils'
 import type { FactionStateChangedEvent, FactionStateLifecycle } from '../../../../realtime/types'
-import type { DiscordNotificationJobData } from '../../discordNotification/types'
+import type { Conflict, DiscordNotificationJobData } from '../../discordNotification/types'
+
+type StoredConflict = NonNullable<
+  NonNullable<ConflictDetailsByOpponentQuery['factionConflicts']>['nodes'][number]
+>
 
 type ConflictFactionStateChangedEvent = Extract<FactionStateChangedEvent, { stateKind: 'conflict' }>
 
@@ -20,6 +29,61 @@ const getConflictNotificationType = (lifecycle: FactionStateLifecycle) => {
   return 'conflictEnded' as const
 }
 
+const isConflictType = (state: string): state is FactionConflictTypeEnum =>
+  state === 'War' || state === 'CivilWar' || state === 'Election'
+
+const StatusByLifecycle: Record<FactionStateLifecycle, FactionConflictStatusEnum> = {
+  pending: 'Pending',
+  active: 'Active',
+  ended: 'Concluded',
+}
+
+const buildConflict = ({
+  storedConflict,
+  payload,
+  factionName,
+  opponentName,
+}: {
+  storedConflict: StoredConflict | null
+  payload: ConflictFactionStateChangedEvent
+  factionName: string
+  opponentName: string
+}): Conflict => {
+  const { lifecycle, state } = payload
+  if (!isConflictType(state)) {
+    throw new Error(`Unknown conflict type in SSE notification: ${state}`)
+  }
+  if (!storedConflict && lifecycle !== 'ended') {
+    throw new Error('Missing conflict details for SSE notification')
+  }
+
+  // Vault may delete a conflict when it ends, or already hold the next one between the same factions.
+  const isEndedConflictGone =
+    lifecycle === 'ended' &&
+    (storedConflict?.status !== 'Concluded' || storedConflict.type !== state)
+  const details = isEndedConflictGone ? null : storedConflict
+
+  const factionSide = {
+    stake: details?.factionStake ?? '',
+    wonDays: details?.factionWonDays ?? null,
+    stationType: mapVaultStationType(details?.factionStakeStation?.stationType ?? null),
+  }
+  const opponentSide = {
+    stake: details?.opponentStake ?? '',
+    wonDays: details?.opponentWonDays ?? null,
+    stationType: mapVaultStationType(details?.opponentStakeStation?.stationType ?? null),
+  }
+  // Vault stores the two factions of a conflict in either order.
+  const isStoredFirst = details?.factionId === payload.factionId
+
+  return {
+    faction1: { name: factionName, ...(isStoredFirst ? factionSide : opponentSide) },
+    faction2: { name: opponentName, ...(isStoredFirst ? opponentSide : factionSide) },
+    status: StatusByLifecycle[lifecycle],
+    conflictType: state,
+  }
+}
+
 export const buildConflictFactionStateNotification = async ({
   client,
   payload,
@@ -27,43 +91,31 @@ export const buildConflictFactionStateNotification = async ({
   client: EliteHubVaultClient
   payload: ConflictFactionStateChangedEvent
 }): Promise<ConflictStateNotification> => {
-  const conflict = (
-    await client.request(ConflictDetailsByOpponentDocument, {
-      factionId: payload.factionId,
-      systemId: payload.systemId,
-      opponentFactionId: payload.opponentFactionId,
-    })
-  ).factionConflictByFactionIdAndSystemIdAndOpponentFactionId
+  const response = await client.request(ConflictDetailsByOpponentDocument, {
+    factionId: payload.factionId,
+    systemId: payload.systemId,
+    opponentFactionId: payload.opponentFactionId,
+  })
+  const systemName = response.system?.name
+  const factionName = response.faction?.name
+  const opponentName = response.opponentFaction?.name
 
-  if (!conflict?.system?.name || !conflict.faction?.name || !conflict.opponentFaction?.name) {
-    throw new Error('Missing conflict details for SSE notification')
+  if (!systemName || !factionName || !opponentName) {
+    throw new Error('Missing faction or system names for conflict SSE notification')
   }
+
+  const storedConflict = response.factionConflicts?.nodes[0] ?? null
 
   return {
     source: 'sse',
-    systemName: conflict.system.name,
-    factionName: conflict.faction.name,
+    systemName,
+    factionName,
     factionInfluence: 0,
     timestamp: payload.timestamp,
     event: {
       type: getConflictNotificationType(payload.lifecycle),
       data: {
-        conflict: {
-          faction1: {
-            name: conflict.faction.name,
-            stake: conflict.factionStakeStation?.name ?? '',
-            wonDays: conflict.factionWonDays,
-            stationType: mapVaultStationType(conflict.factionStakeStation?.stationType ?? null),
-          },
-          faction2: {
-            name: conflict.opponentFaction.name,
-            stake: conflict.opponentStakeStation?.name ?? '',
-            wonDays: conflict.opponentWonDays,
-            stationType: mapVaultStationType(conflict.opponentStakeStation?.stationType ?? null),
-          },
-          status: conflict.status,
-          conflictType: conflict.type,
-        },
+        conflict: buildConflict({ storedConflict, payload, factionName, opponentName }),
       },
     },
   }

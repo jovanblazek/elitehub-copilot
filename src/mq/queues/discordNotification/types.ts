@@ -8,7 +8,7 @@ import type {
 type ConflictFaction = {
   name: string
   stake: string
-  wonDays: number
+  wonDays: number | null
   stationType: StationType | null
 }
 

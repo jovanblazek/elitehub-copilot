@@ -1,4 +1,4 @@
-import type { Client } from 'discord.js'
+import type { APIEmbedField, Client } from 'discord.js'
 import { InaraUrl, StationTypeEmojis } from '../../../../constants'
 import { createEmbed } from '../../../../embeds'
 import type {
@@ -67,38 +67,50 @@ const generateEmbed = ({
   const trackedFaction = faction1.name === factionName ? faction1 : faction2
   const opponent = faction1.name === factionName ? faction2 : faction1
 
+  const fields: APIEmbedField[] = []
+
+  if (trackedFaction.wonDays !== null && opponent.wonDays !== null) {
+    fields.push({
+      name: L[locale].discordNotification.conflict.fields.status.title(),
+      value: `**${trackedFaction.wonDays} : ${opponent.wonDays}**`,
+      inline: true,
+    })
+  }
+
+  fields.push({
+    name: L[locale].discordNotification.conflict.fields.oponent.title(),
+    value: `[${opponent.name}](${InaraUrl.minorFaction(opponent.name)})`,
+    inline: true,
+  })
+
+  if (opponent.stake) {
+    fields.push({
+      name: L[locale].discordNotification.conflict.fields.opponentStake.title(),
+      value: `${opponent.stationType ? `${StationTypeEmojis[opponent.stationType]} ` : ''}${opponent.stake}`,
+      inline: false,
+    })
+  }
+
+  if (trackedFaction.stake) {
+    fields.push({
+      name: L[locale].discordNotification.conflict.fields.yourStake.title(),
+      value: `${trackedFaction.stationType ? `${StationTypeEmojis[trackedFaction.stationType]} ` : ''}${trackedFaction.stake}`,
+      inline: false,
+    })
+  }
+
+  fields.push({
+    name: ' ',
+    value: `[INARA](${InaraUrl.minorFaction(factionName)})`,
+    inline: false,
+  })
+
   return createEmbed({
     title: getEmbedTitle({ systemName, conflict, locale }),
     // description: `PING`, // TODO ping desired role
   })
     .setURL(InaraUrl.minorFaction(factionName))
-    .addFields(
-      {
-        name: L[locale].discordNotification.conflict.fields.status.title(),
-        value: `**${trackedFaction.wonDays} : ${opponent.wonDays}**`,
-        inline: true,
-      },
-      {
-        name: L[locale].discordNotification.conflict.fields.oponent.title(),
-        value: `[${opponent.name}](${InaraUrl.minorFaction(opponent.name)})`,
-        inline: true,
-      },
-      {
-        name: L[locale].discordNotification.conflict.fields.opponentStake.title(),
-        value: `${opponent.stationType ? `${StationTypeEmojis[opponent.stationType]} ` : ''}${opponent.stake}`,
-        inline: false,
-      },
-      {
-        name: L[locale].discordNotification.conflict.fields.yourStake.title(),
-        value: `${trackedFaction.stationType ? `${StationTypeEmojis[trackedFaction.stationType]} ` : ''}${trackedFaction.stake}`,
-        inline: false,
-      },
-      {
-        name: ' ',
-        value: `[INARA](${InaraUrl.minorFaction(factionName)})`,
-        inline: false,
-      }
-    )
+    .addFields(fields)
     .setTimestamp()
 }
 

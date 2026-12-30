@@ -154,7 +154,7 @@ const fetchFactionConflictPage = async ({
   return response.factionConflicts
 }
 
-const createConflictPage = ({
+export const createConflictPage = ({
   factionConflictsConnection,
   tickTime,
   context,
@@ -171,6 +171,8 @@ const createConflictPage = ({
         return null
       }
 
+      const isStoredFirst = node.factionId === context.faction.elitehubVaultId
+
       return {
         system: node.system.name,
         lastUpdate: dayjs(String(node.updatedAt)).utc(),
@@ -178,16 +180,16 @@ const createConflictPage = ({
         type: node.type.toLowerCase(),
         faction1: {
           name: node.faction.name,
-          stake: node.factionStakeStation?.name ?? '',
+          stake: node.factionStake ?? '',
           daysWon: node.factionWonDays,
-          isTargetFaction: true,
+          isTargetFaction: isStoredFirst,
           stationType: mapVaultStationType(node.factionStakeStation?.stationType ?? null),
         },
         faction2: {
           name: node.opponentFaction.name,
-          stake: node.opponentStakeStation?.name ?? '',
+          stake: node.opponentStake ?? '',
           daysWon: node.opponentWonDays,
-          isTargetFaction: false,
+          isTargetFaction: !isStoredFirst,
           stationType: mapVaultStationType(node.opponentStakeStation?.stationType ?? null),
         },
       }
