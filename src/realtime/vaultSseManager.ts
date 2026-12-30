@@ -1,12 +1,12 @@
 import * as Sentry from '@sentry/node'
-import { type ErrorEvent, EventSource } from 'eventsource'
-import { ELITEHUB_VAULT_API_KEY_HEADER, getEliteHubVaultRealtimeSseUrl } from '../graphql/client'
-import { requestGalaxyTickSync } from '../mq/queues/galaxyTick'
+import type { EventSource } from 'eventsource'
+import { getEliteHubVaultRealtimeSseUrl } from '../graphql/client'
 import { VaultRealtimeQueue } from '../mq/queues/vaultRealtime'
 import logger from '../utils/logger'
 import { Prisma } from '../utils/prismaClient'
 import { SseEventSchemaMap, type SseEventType, type SseSubscription } from './types'
 import { buildSseSubscriptions, getSseSubscriptionKey } from './utils'
+import { openVaultEventSource } from './vaultEventSource'
 
 type ActiveConnection = {
   eventSource: EventSource
@@ -66,39 +66,6 @@ async function handleVaultSseMessage({
   }
 }
 
-function openVaultEventSource({ url, connectionKey }: { url: string; connectionKey: string }) {
-  if (process.env.NODE_ENV === 'production' && !process.env.ELITEHUB_VAULT_API_KEY) {
-    throw new Error('Missing ELITEHUB_VAULT_API_KEY in production')
-  }
-
-  if (!process.env.ELITEHUB_VAULT_API_KEY) {
-    logger.warn('[Vault SSE] Missing ELITEHUB_VAULT_API_KEY. SSE connections will be disabled.')
-    logger.debug('[Vault SSE] URL: %s', url)
-    return null
-  }
-
-  const eventSource = new EventSource(url, {
-    fetch: (input, init) =>
-      fetch(input, {
-        ...init,
-        headers: {
-          ...init.headers,
-          [ELITEHUB_VAULT_API_KEY_HEADER]: process.env.ELITEHUB_VAULT_API_KEY,
-        },
-      }),
-  })
-
-  eventSource.addEventListener('error', (error: ErrorEvent) => {
-    logger.warn(
-      `[Vault SSE] ${connectionKey} error${error.code ? ` (${error.code})` : ''}: ${
-        error.message || 'unknown'
-      }`
-    )
-  })
-
-  return eventSource
-}
-
 function createFactionEventSource(subscription: SseSubscription) {
   const { eventType, factionIds } = subscription
   const connectionKey = getSseSubscriptionKey(subscription)
@@ -125,28 +92,8 @@ function createFactionEventSource(subscription: SseSubscription) {
   return eventSource
 }
 
-/** Missed events are not sent again, so every new connection asks for the latest tick as well. */
-function createGalaxyTickEventSource() {
-  const eventType = 'galaxyTickDetected'
-  const eventSource = openVaultEventSource({
-    url: getEliteHubVaultRealtimeSseUrl({ eventType }),
-    connectionKey: eventType,
-  })
-
-  eventSource?.addEventListener('open', () => {
-    logger.info(`[Vault SSE] Opened ${eventType} connection`)
-    void requestGalaxyTickSync()
-  })
-  eventSource?.addEventListener(eventType, () => {
-    void requestGalaxyTickSync()
-  })
-
-  return eventSource
-}
-
 class VaultSseManager {
   private connections = new Map<string, ActiveConnection>()
-  private galaxyTickEventSource: EventSource | null = null
 
   async refresh() {
     try {
@@ -166,8 +113,6 @@ class VaultSseManager {
       })
 
       this.reconcileConnections(subscriptions)
-      // Vault limits connections per API key. Faction events go first, as ticks are also polled.
-      this.galaxyTickEventSource ??= createGalaxyTickEventSource()
     } catch (error) {
       logger.error(error, '[Vault SSE] Failed to refresh subscriptions')
       Sentry.captureException(error)
@@ -180,8 +125,6 @@ class VaultSseManager {
       eventSource.close()
     })
     this.connections.clear()
-    this.galaxyTickEventSource?.close()
-    this.galaxyTickEventSource = null
   }
 
   private reconcileConnections(desiredSubscriptions: SseSubscription[]) {

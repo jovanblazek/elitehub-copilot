@@ -3,7 +3,7 @@ import { Client, GatewayIntentBits } from 'discord.js'
 import Koa from 'koa'
 import { initEventHandlers } from './events'
 import { initMQ } from './mq'
-import { scheduleGalaxyTickSync } from './mq/queues/galaxyTick'
+import { initGalaxyTick, shutdownGalaxyTick } from './realtime/galaxyTick'
 import { initVaultSseManager, shutdownVaultSseManager } from './realtime/vaultSseManager'
 import { initActivityHandler } from './utils/botActivity'
 import logger from './utils/logger'
@@ -20,7 +20,7 @@ const BotClient = new Client({
 BotClient.once('ready', () => {
   initEventHandlers(BotClient)
   initActivityHandler(BotClient)
-  void scheduleGalaxyTickSync()
+  void initGalaxyTick(BotClient)
   logger.info('[Bot] Ready')
 })
 
@@ -64,6 +64,7 @@ const shutdown = async () => {
   logger.info('[Bot] Connection closed')
 
   shutdownVaultSseManager()
+  shutdownGalaxyTick()
 
   logger.info('[BullMQ] Closing workers...')
   await Promise.all(BullMQWorkers.map((worker) => worker.close()))

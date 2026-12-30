@@ -13,11 +13,17 @@ dayjs.extend(utcPlugin)
 const TICK_WAVE_HOURS = 12
 const TICK_INTERVAL_HOURS = 24
 
+/** Ticks drift, so Vault gets some extra time before it counts as having missed one. */
+const TICK_MAX_AGE_HOURS = 30
+
 type TickPhase = 'wave' | 'settled' | 'nextDue'
 
 export const getTickWaveEnd = (tickTime: Dayjs) => tickTime.add(TICK_WAVE_HOURS, 'hour')
 
 export const getNextTickEstimate = (tickTime: Dayjs) => tickTime.add(TICK_INTERVAL_HOURS, 'hour')
+
+export const isTickOverdue = ({ tickTime, now }: { tickTime: Dayjs; now: Dayjs }) =>
+  now.diff(tickTime, 'hour', true) > TICK_MAX_AGE_HOURS
 
 export const getTickPhase = ({ tickTime, now }: { tickTime: Dayjs; now: Dayjs }): TickPhase => {
   if (now.isBefore(getTickWaveEnd(tickTime))) {

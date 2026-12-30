@@ -8,9 +8,9 @@ import { RedisKeys } from '../constants'
 import { createEliteHubVaultClient } from '../graphql/client'
 import { LatestGalaxyTickDocument } from '../graphql/generated/graphql'
 import type { Locales } from '../i18n/i18n-types'
-import { isTickOverdue } from './galaxyTickUpdate'
 import logger from './logger'
 import { Redis } from './redis'
+import { isTickOverdue } from './tickStatus'
 
 dayjs.extend(utcPlugin)
 
@@ -48,14 +48,12 @@ const fetchInfomancerTickTime = async () => {
   }
 }
 
-export const getCachedTickTime = async () =>
-  parseTickTime(await Redis.get(RedisKeys.galaxyTickTime))
+const getCachedTickTime = async () => parseTickTime(await Redis.get(RedisKeys.galaxyTickTime))
 
 export const cacheTickTime = async (tickTime: Dayjs) => {
   await Redis.set(RedisKeys.galaxyTickTime, tickTime.toISOString())
 }
 
-/** Kept apart from the ticks from Vault, so that it can not stop one from being reported. */
 const getInfomancerTickTime = async () => {
   const cachedTickTime = parseTickTime(await Redis.get(RedisKeys.infomancerTickTime))
   if (cachedTickTime) {
@@ -73,7 +71,7 @@ const getInfomancerTickTime = async () => {
   return tickTime
 }
 
-/** The sync job keeps the tick from Vault cached. Infomancer is a last resort without a recent one. */
+/** Infomancer is a last resort for when Vault has no recent tick. */
 export const getTickTime = async ({ locale }: { locale: Locales }): Promise<Dayjs> => {
   const vaultTickTime = await getCachedTickTime()
   if (vaultTickTime && !isTickOverdue({ tickTime: vaultTickTime, now: dayjs() })) {

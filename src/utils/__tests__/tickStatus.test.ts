@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { describe, expect, it } from 'vitest'
-import { getSystemTickStatus, getTickPhase } from '../tickStatus'
+import { getSystemTickStatus, getTickPhase, isTickOverdue } from '../tickStatus'
 
 const tickTime = dayjs('2026-12-29T17:00:00Z')
 const after = (hours: number) => tickTime.add(hours, 'hour')
@@ -14,6 +14,13 @@ describe('getTickPhase', () => {
     [24, 'nextDue'],
   ])('%s hours after the tick is %s', (hours, phase) => {
     expect(getTickPhase({ tickTime, now: after(hours) })).toBe(phase)
+  })
+})
+
+describe('isTickOverdue', () => {
+  it('allows the next tick to be late', () => {
+    expect(isTickOverdue({ tickTime, now: after(29) })).toBe(false)
+    expect(isTickOverdue({ tickTime, now: after(31) })).toBe(true)
   })
 })
 

@@ -39,6 +39,11 @@ const FactionControlThreatChangedEventSchema = z.object({
   timestamp: z.iso.datetime(),
 })
 
+export const GalaxyTickDetectedEventSchema = z.object({
+  event: z.literal('galaxyTickDetected'),
+  startedAt: z.iso.datetime(),
+})
+
 export const SseEventSchemaMap = {
   factionStateChanged: FactionStateChangedEventSchema,
   factionControlThreatChanged: FactionControlThreatChangedEventSchema,

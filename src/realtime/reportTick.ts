@@ -1,10 +1,10 @@
 import * as Sentry from '@sentry/node'
 import type { Dayjs } from 'dayjs'
 import { ChannelType, type Client } from 'discord.js'
-import { createTickEmbed } from '../../../embeds'
-import { baseLocale, isLocale } from '../../../i18n/i18n-util'
-import { Prisma } from '../../../utils'
-import logger from '../../../utils/logger'
+import { createTickEmbed } from '../embeds'
+import { baseLocale, isLocale } from '../i18n/i18n-util'
+import { Prisma } from '../utils'
+import logger from '../utils/logger'
 
 export const reportTick = async (client: Client, tickTime: Dayjs) => {
   try {
