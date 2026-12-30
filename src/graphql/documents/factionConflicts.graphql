@@ -1,8 +1,9 @@
 query FactionConflicts($factionId: UUID!, $first: Int!, $after: Cursor) {
-  factionConflicts(condition: {factionId: $factionId}, first: $first, after: $after) {
+  factionConflicts(condition: {involvesFactionIds: [$factionId]}, first: $first, after: $after) {
     edges {
       cursor
       node {
+        factionId
         system {
           name
         }
