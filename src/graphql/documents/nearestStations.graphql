@@ -6,7 +6,11 @@ query NearestStations(
 ) {
   stationsByDistance(
     referencePosition: $referencePosition
-    condition: { stationServices: [$service], maxDistanceFromStar: $maxDistanceFromStar }
+    condition: {
+      stationServices: [$service]
+      stationType: [AsteroidBase, Coriolis, Dodec, MegaShip, Ocellus, Orbis, Outpost]
+      maxDistanceFromStar: $maxDistanceFromStar
+    }
     first: $first
   ) {
     nodes {

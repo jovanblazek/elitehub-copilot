@@ -34,8 +34,7 @@ export const getTechBrokerType = ({
   stationType: StationTypeEnum | null
 }): TechBrokerType | null => {
   // Dodecs are the only player-built stations with a broker, and it is always a human one.
-  // Vault stores some of them as PlanetaryOutpost, a type that otherwise never has a broker.
-  if (stationType === 'Dodec' || stationType === 'PlanetaryOutpost') {
+  if (stationType === 'Dodec') {
     return 'Human'
   }
 
