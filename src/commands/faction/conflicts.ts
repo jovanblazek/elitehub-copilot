@@ -180,14 +180,14 @@ export const createConflictPage = ({
         type: node.type.toLowerCase(),
         faction1: {
           name: node.faction.name,
-          stake: node.factionStakeStation?.name ?? '',
+          stake: node.factionStake ?? '',
           daysWon: node.factionWonDays,
           isTargetFaction: isStoredFirst,
           stationType: mapVaultStationType(node.factionStakeStation?.stationType ?? null),
         },
         faction2: {
           name: node.opponentFaction.name,
-          stake: node.opponentStakeStation?.name ?? '',
+          stake: node.opponentStake ?? '',
           daysWon: node.opponentWonDays,
           isTargetFaction: !isStoredFirst,
           stationType: mapVaultStationType(node.opponentStakeStation?.stationType ?? null),

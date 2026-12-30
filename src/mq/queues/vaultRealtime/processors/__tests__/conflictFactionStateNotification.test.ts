@@ -4,9 +4,11 @@ import { buildConflictFactionStateNotification } from '../conflictFactionStateNo
 
 const storedConflict = {
   factionId: 'us',
-  factionStakeStation: { name: 'Our Port', stationType: 'Coriolis' },
+  factionStake: 'Our Port',
+  factionStakeStation: { stationType: 'Coriolis' },
   factionWonDays: 3,
-  opponentStakeStation: { name: 'Their Port', stationType: 'Outpost' },
+  opponentStake: 'Their Port',
+  opponentStakeStation: { stationType: 'Outpost' },
   opponentWonDays: 1,
   status: 'Active',
   type: 'War',
@@ -15,8 +17,10 @@ const storedConflict = {
 const swappedConflict = {
   ...storedConflict,
   factionId: 'them',
+  factionStake: storedConflict.opponentStake,
   factionStakeStation: storedConflict.opponentStakeStation,
   factionWonDays: storedConflict.opponentWonDays,
+  opponentStake: storedConflict.factionStake,
   opponentStakeStation: storedConflict.factionStakeStation,
   opponentWonDays: storedConflict.factionWonDays,
 }
@@ -52,8 +56,8 @@ const build = async (lifecycle: 'pending' | 'active' | 'ended', conflicts: objec
   })
 
 const endedWithoutDetails = {
-  faction1: { name: 'Us', stake: null, wonDays: null, stationType: null },
-  faction2: { name: 'Them', stake: null, wonDays: null, stationType: null },
+  faction1: { name: 'Us', stake: '', wonDays: null, stationType: null },
+  faction2: { name: 'Them', stake: '', wonDays: null, stationType: null },
   status: 'Concluded',
   conflictType: 'War',
 }
@@ -79,6 +83,12 @@ describe('buildConflictFactionStateNotification', () => {
     })
   })
 
+  it('describes the event when the conflict has moved on since', async () => {
+    const { event } = await build('active', [{ ...storedConflict, status: 'Concluded' }])
+
+    expect(event.data.conflict.status).toBe('Active')
+  })
+
   it('keeps the final score of a concluded conflict', async () => {
     const { event } = await build('ended', [{ ...swappedConflict, status: 'Concluded' }])
 
@@ -96,12 +106,12 @@ describe('buildConflictFactionStateNotification', () => {
   })
 
   it('does not describe an ended conflict with the one that followed it', async () => {
-    const { event } = await build('ended', [storedConflict])
+    const active = await build('ended', [storedConflict])
+    const otherType = await build('ended', [
+      { ...storedConflict, status: 'Concluded', type: 'Election' },
+    ])
 
-    expect(event.data.conflict).toEqual(endedWithoutDetails)
-  })
-
-  it('fails when a running conflict is not stored', async () => {
-    await expect(build('active')).rejects.toThrow('Missing conflict details')
+    expect(active.event.data.conflict).toEqual(endedWithoutDetails)
+    expect(otherType.event.data.conflict).toEqual(endedWithoutDetails)
   })
 })

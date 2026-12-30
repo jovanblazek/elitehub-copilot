@@ -1,6 +1,7 @@
 import type { EliteHubVaultClient } from '../../../../graphql/client'
 import type {
   ConflictDetailsByOpponentQuery,
+  FactionConflictStatusEnum,
   FactionConflictTypeEnum,
 } from '../../../../graphql/generated/graphql'
 import { ConflictDetailsByOpponentDocument } from '../../../../graphql/generated/graphql'
@@ -31,57 +32,55 @@ const getConflictNotificationType = (lifecycle: FactionStateLifecycle) => {
 const isConflictType = (state: string): state is FactionConflictTypeEnum =>
   state === 'War' || state === 'CivilWar' || state === 'Election'
 
-const swapSides = (conflict: StoredConflict): StoredConflict => ({
-  ...conflict,
-  factionWonDays: conflict.opponentWonDays,
-  opponentWonDays: conflict.factionWonDays,
-  factionStakeStation: conflict.opponentStakeStation,
-  opponentStakeStation: conflict.factionStakeStation,
-})
+const StatusByLifecycle: Record<FactionStateLifecycle, FactionConflictStatusEnum> = {
+  pending: 'Pending',
+  active: 'Active',
+  ended: 'Concluded',
+}
 
 const buildConflict = ({
-  conflict,
+  storedConflict,
   payload,
   factionName,
   opponentName,
 }: {
-  conflict: StoredConflict | null
+  storedConflict: StoredConflict | null
   payload: ConflictFactionStateChangedEvent
   factionName: string
   opponentName: string
 }): Conflict => {
-  // Vault may delete a conflict when it ends, or already hold the next one between the same factions.
-  if (payload.lifecycle === 'ended' && conflict?.status !== 'Concluded') {
-    if (!isConflictType(payload.state)) {
-      throw new Error(`Unknown conflict type in SSE notification: ${payload.state}`)
-    }
-    return {
-      faction1: { name: factionName, stake: null, wonDays: null, stationType: null },
-      faction2: { name: opponentName, stake: null, wonDays: null, stationType: null },
-      status: 'Concluded',
-      conflictType: payload.state,
-    }
+  const { lifecycle, state } = payload
+  if (!isConflictType(state)) {
+    throw new Error(`Unknown conflict type in SSE notification: ${state}`)
   }
-
-  if (!conflict) {
+  if (!storedConflict && lifecycle !== 'ended') {
     throw new Error('Missing conflict details for SSE notification')
   }
 
+  // Vault may delete a conflict when it ends, or already hold the next one between the same factions.
+  const isEndedConflictGone =
+    lifecycle === 'ended' &&
+    (storedConflict?.status !== 'Concluded' || storedConflict.type !== state)
+  const details = isEndedConflictGone ? null : storedConflict
+
+  const factionSide = {
+    stake: details?.factionStake ?? '',
+    wonDays: details?.factionWonDays ?? null,
+    stationType: mapVaultStationType(details?.factionStakeStation?.stationType ?? null),
+  }
+  const opponentSide = {
+    stake: details?.opponentStake ?? '',
+    wonDays: details?.opponentWonDays ?? null,
+    stationType: mapVaultStationType(details?.opponentStakeStation?.stationType ?? null),
+  }
+  // Vault stores the two factions of a conflict in either order.
+  const isStoredFirst = details?.factionId === payload.factionId
+
   return {
-    faction1: {
-      name: factionName,
-      stake: conflict.factionStakeStation?.name ?? '',
-      wonDays: conflict.factionWonDays,
-      stationType: mapVaultStationType(conflict.factionStakeStation?.stationType ?? null),
-    },
-    faction2: {
-      name: opponentName,
-      stake: conflict.opponentStakeStation?.name ?? '',
-      wonDays: conflict.opponentWonDays,
-      stationType: mapVaultStationType(conflict.opponentStakeStation?.stationType ?? null),
-    },
-    status: conflict.status,
-    conflictType: conflict.type,
+    faction1: { name: factionName, ...(isStoredFirst ? factionSide : opponentSide) },
+    faction2: { name: opponentName, ...(isStoredFirst ? opponentSide : factionSide) },
+    status: StatusByLifecycle[lifecycle],
+    conflictType: state,
   }
 }
 
@@ -105,12 +104,7 @@ export const buildConflictFactionStateNotification = async ({
     throw new Error('Missing faction or system names for conflict SSE notification')
   }
 
-  // Vault stores the two factions of a conflict in either order.
   const storedConflict = response.factionConflicts?.nodes[0] ?? null
-  const conflict =
-    storedConflict && storedConflict.factionId !== payload.factionId
-      ? swapSides(storedConflict)
-      : storedConflict
 
   return {
     source: 'sse',
@@ -121,7 +115,7 @@ export const buildConflictFactionStateNotification = async ({
     event: {
       type: getConflictNotificationType(payload.lifecycle),
       data: {
-        conflict: buildConflict({ conflict, payload, factionName, opponentName }),
+        conflict: buildConflict({ storedConflict, payload, factionName, opponentName }),
       },
     },
   }

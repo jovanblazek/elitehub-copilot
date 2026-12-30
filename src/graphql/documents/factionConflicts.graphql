@@ -10,15 +10,15 @@ query FactionConflicts($factionId: UUID!, $first: Int!, $after: Cursor) {
         faction {
           name
         }
+        factionStake
         factionStakeStation {
-          name
           stationType
         }
         opponentFaction {
           name
         }
+        opponentStake
         opponentStakeStation {
-          name
           stationType
         }
         factionWonDays

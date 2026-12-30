@@ -14,13 +14,13 @@ query ConflictDetailsByOpponent($factionId: UUID!, $systemId: UUID!, $opponentFa
   ) {
     nodes {
       factionId
+      factionStake
       factionStakeStation {
-        name
         stationType
       }
       factionWonDays
+      opponentStake
       opponentStakeStation {
-        name
         stationType
       }
       opponentWonDays

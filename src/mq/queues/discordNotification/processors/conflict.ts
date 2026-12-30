@@ -83,7 +83,7 @@ const generateEmbed = ({
     inline: true,
   })
 
-  if (opponent.stake !== null) {
+  if (opponent.stake) {
     fields.push({
       name: L[locale].discordNotification.conflict.fields.opponentStake.title(),
       value: `${opponent.stationType ? `${StationTypeEmojis[opponent.stationType]} ` : ''}${opponent.stake}`,
@@ -91,7 +91,7 @@ const generateEmbed = ({
     })
   }
 
-  if (trackedFaction.stake !== null) {
+  if (trackedFaction.stake) {
     fields.push({
       name: L[locale].discordNotification.conflict.fields.yourStake.title(),
       value: `${trackedFaction.stationType ? `${StationTypeEmojis[trackedFaction.stationType]} ` : ''}${trackedFaction.stake}`,
