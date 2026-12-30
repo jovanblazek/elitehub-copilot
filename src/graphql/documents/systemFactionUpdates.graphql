@@ -1,0 +1,11 @@
+query SystemFactionUpdates($name: String!) {
+  systems(condition: { name: $name }, first: 1) {
+    nodes {
+      factionStates(first: 10) {
+        nodes {
+          updatedAt
+        }
+      }
+    }
+  }
+}

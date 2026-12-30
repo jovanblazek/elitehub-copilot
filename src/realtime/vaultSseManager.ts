@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/node'
 import { type ErrorEvent, EventSource } from 'eventsource'
 import { ELITEHUB_VAULT_API_KEY_HEADER, getEliteHubVaultRealtimeSseUrl } from '../graphql/client'
+import { requestGalaxyTickSync } from '../mq/queues/galaxyTick'
 import { VaultRealtimeQueue } from '../mq/queues/vaultRealtime'
 import logger from '../utils/logger'
 import { Prisma } from '../utils/prismaClient'
@@ -65,14 +66,7 @@ async function handleVaultSseMessage({
   }
 }
 
-function createVaultEventSource(subscription: SseSubscription) {
-  const { eventType, factionIds } = subscription
-  const connectionKey = getSseSubscriptionKey(subscription)
-  const url = getEliteHubVaultRealtimeSseUrl({
-    eventType,
-    factionIds,
-  })
-
+function openVaultEventSource({ url, connectionKey }: { url: string; connectionKey: string }) {
   if (process.env.NODE_ENV === 'production' && !process.env.ELITEHUB_VAULT_API_KEY) {
     throw new Error('Missing ELITEHUB_VAULT_API_KEY in production')
   }
@@ -94,12 +88,6 @@ function createVaultEventSource(subscription: SseSubscription) {
       }),
   })
 
-  eventSource.addEventListener('open', () => {
-    logger.info(
-      `[Vault SSE] Opened ${eventType} connection for ${factionIds.length} faction(s): ${connectionKey}`
-    )
-  })
-
   eventSource.addEventListener('error', (error: ErrorEvent) => {
     logger.warn(
       `[Vault SSE] ${connectionKey} error${error.code ? ` (${error.code})` : ''}: ${
@@ -108,7 +96,24 @@ function createVaultEventSource(subscription: SseSubscription) {
     )
   })
 
-  eventSource.addEventListener(eventType, (event) => {
+  return eventSource
+}
+
+function createFactionEventSource(subscription: SseSubscription) {
+  const { eventType, factionIds } = subscription
+  const connectionKey = getSseSubscriptionKey(subscription)
+  const eventSource = openVaultEventSource({
+    url: getEliteHubVaultRealtimeSseUrl({ eventType, factionIds }),
+    connectionKey,
+  })
+
+  eventSource?.addEventListener('open', () => {
+    logger.info(
+      `[Vault SSE] Opened ${eventType} connection for ${factionIds.length} faction(s): ${connectionKey}`
+    )
+  })
+
+  eventSource?.addEventListener(eventType, (event) => {
     void handleVaultSseMessage({
       eventType,
       connectionKey,
@@ -120,8 +125,28 @@ function createVaultEventSource(subscription: SseSubscription) {
   return eventSource
 }
 
+/** Missed events are not sent again, so every new connection asks for the latest tick as well. */
+function createGalaxyTickEventSource() {
+  const eventType = 'galaxyTickDetected'
+  const eventSource = openVaultEventSource({
+    url: getEliteHubVaultRealtimeSseUrl({ eventType }),
+    connectionKey: eventType,
+  })
+
+  eventSource?.addEventListener('open', () => {
+    logger.info(`[Vault SSE] Opened ${eventType} connection`)
+    void requestGalaxyTickSync()
+  })
+  eventSource?.addEventListener(eventType, () => {
+    void requestGalaxyTickSync()
+  })
+
+  return eventSource
+}
+
 class VaultSseManager {
   private connections = new Map<string, ActiveConnection>()
+  private galaxyTickEventSource: EventSource | null = null
 
   async refresh() {
     try {
@@ -141,6 +166,8 @@ class VaultSseManager {
       })
 
       this.reconcileConnections(subscriptions)
+      // Vault limits connections per API key. Faction events go first, as ticks are also polled.
+      this.galaxyTickEventSource ??= createGalaxyTickEventSource()
     } catch (error) {
       logger.error(error, '[Vault SSE] Failed to refresh subscriptions')
       Sentry.captureException(error)
@@ -153,6 +180,8 @@ class VaultSseManager {
       eventSource.close()
     })
     this.connections.clear()
+    this.galaxyTickEventSource?.close()
+    this.galaxyTickEventSource = null
   }
 
   private reconcileConnections(desiredSubscriptions: SseSubscription[]) {
@@ -174,7 +203,7 @@ class VaultSseManager {
         return
       }
 
-      const eventSource = createVaultEventSource(subscription)
+      const eventSource = createFactionEventSource(subscription)
       if (!eventSource) {
         return
       }

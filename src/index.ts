@@ -3,13 +3,12 @@ import { Client, GatewayIntentBits } from 'discord.js'
 import Koa from 'koa'
 import { initEventHandlers } from './events'
 import { initMQ } from './mq'
+import { scheduleGalaxyTickSync } from './mq/queues/galaxyTick'
 import { initVaultSseManager, shutdownVaultSseManager } from './realtime/vaultSseManager'
-import initTickDetector from './tickDetector/tickDetector'
 import { initActivityHandler } from './utils/botActivity'
 import logger from './utils/logger'
 import { Posthog } from './utils/posthog'
 import { loadTrackedFactionsFromDBToRedis, Redis } from './utils/redis'
-import './i18n/dayjsLocales'
 import './utils/environment'
 import './utils/sentry'
 
@@ -21,10 +20,7 @@ const BotClient = new Client({
 BotClient.once('ready', () => {
   initEventHandlers(BotClient)
   initActivityHandler(BotClient)
-  // Disable to prevent spam when hot reloading
-  if (process.env.NODE_ENV === 'production') {
-    void initTickDetector(BotClient)
-  }
+  void scheduleGalaxyTickSync()
   logger.info('[Bot] Ready')
 })
 

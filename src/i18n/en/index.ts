@@ -24,17 +24,6 @@ const en = {
     language: {
       saved: 'Language settings saved.',
     },
-    timezone: {
-      saved: 'Timezone settings saved.',
-      canceled:
-        'Timezone setup canceled. If you are having trouble setting up timezone, try to find your timezone on [this site](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).',
-      notFound:
-        'Could not find timezone with that name. Try to find your timezone on [this site](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).',
-      confirm: {
-        title: 'Is this information correct?',
-        description: 'Current time: {currentTime}',
-      },
-    },
     tickReportChannel: {
       title: 'Current tick reporting channel',
       description: 'Channel: {channel}\n Are you sure you want to remove it?',
@@ -72,12 +61,18 @@ const en = {
   },
   tick: {
     title: 'Last Tick',
-    wasToday: 'Today',
-    source: 'Source',
+    phase: {
+      wave: '🌊 Systems are updating one by one. Most tick within a few hours, the last ones should be done {waveEnd:string}.',
+      settled:
+        '✅ All systems should be updated. No more changes are expected until the next tick.',
+      nextDue: '⏳ The next tick is due and may already be under way.',
+    },
+    next: 'Next tick expected around {time:string} ({relativeTime:string})',
+    statusLegend: '✅ Ticked · ⏳ May still tick · ❌ Data from before the tick',
   },
   systemInfo: {
     title: 'Factions in {systemName}',
-    lastUpdate: 'Last update: {time}',
+    lastUpdate: 'Last update: {time:string} ({relativeTime:string})',
   },
   commanderProfile: {
     notFound:

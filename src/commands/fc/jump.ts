@@ -1,4 +1,4 @@
-import { bold, hyperlink } from 'discord.js'
+import { bold, hyperlink, time, TimestampStyles } from 'discord.js'
 import { InteractionError } from '../../classes'
 import { InaraUrl } from '../../constants'
 import { createEmbed } from '../../embeds'
@@ -40,14 +40,13 @@ export const fcJumpHandler: CommandHandler = async ({ interaction, context }) =>
 
   // Calculate scheduled time
   const scheduledAt = new Date(Date.now() + minutesUntilJump * 60 * 1000)
-  const timestamp = Math.floor(scheduledAt.getTime() / 1000)
 
   const sourceSystemUrl = InaraUrl.system(sourceSystem)
   const destinationSystemUrl = InaraUrl.system(destinationSystem)
 
   const embed = createEmbed({
     title: fleetCarrier.name,
-    description: `${hyperlink(bold(sourceSystem), sourceSystemUrl)} ➡️ ${hyperlink(bold(destinationSystem), destinationSystemUrl)}\n\n<t:${timestamp}:F>\n(<t:${timestamp}:R>)`,
+    description: `${hyperlink(bold(sourceSystem), sourceSystemUrl)} ➡️ ${hyperlink(bold(destinationSystem), destinationSystemUrl)}\n\n${time(scheduledAt, TimestampStyles.FullDateShortTime)}\n(${time(scheduledAt, TimestampStyles.RelativeTime)})`,
   }).setAuthor({
     name: fleetCarrier.user.cmdrName,
   })

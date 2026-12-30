@@ -15,7 +15,6 @@ export const onGuildJoin = async ({ id, name, memberCount, preferredLocale }: Gu
         id,
         tickReportChannelId: null,
         language: Languages.english,
-        timezone: 'UTC',
       },
     })
 
@@ -28,7 +27,6 @@ export const onGuildJoin = async ({ id, name, memberCount, preferredLocale }: Gu
         guild_member_count: memberCount,
         guild_preferred_locale: preferredLocale,
         default_language: Languages.english,
-        default_timezone: 'UTC',
         joined_at: new Date().toISOString(),
       },
     })
@@ -78,7 +76,6 @@ export const onGuildLeave = async ({ id, name, memberCount }: Guild) => {
         had_notification_channel: !!guildData?.guildFaction?.notificationChannelId,
         had_tick_report_channel: !!guildData?.tickReportChannelId,
         language: guildData?.language || 'unknown',
-        timezone: guildData?.timezone || 'unknown',
         left_at: new Date().toISOString(),
       },
     })

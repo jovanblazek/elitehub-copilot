@@ -11,10 +11,12 @@ import {
   FactionSystemsDocument,
   type FactionSystemsQuery,
 } from '../../graphql/generated/graphql'
+import { getFactionUpdates } from '../../graphql/utils'
 import L from '../../i18n/i18n-node'
 import type { Locales } from '../../i18n/i18n-types'
-import { getTickTimeInTimezone } from '../../utils'
-import { getPastTimeDifferenceFromNow, isAfterTime } from '../../utils/time'
+import { getTickTime } from '../../utils'
+import { getSystemTickStatusEmoji } from '../../utils/tickStatus'
+import { formatRelativeTime } from '../../utils/time'
 import type { FactionCommandHandler } from './types'
 
 const INFLUENCE_DECIMAL_PLACES = 1
@@ -25,6 +27,7 @@ interface ParsedSystemData {
   lastUpdate: Dayjs
   currentInfluence: number
   isInConflict: boolean
+  tickStatus: string
 }
 
 const ConflictStates = new Set<FactionStateEnum>(['CivilWar', 'Election', 'War'])
@@ -41,20 +44,16 @@ export const isSystemInConflict = ({
 }) => [...activeStates, ...pendingStates].some(isConflictState)
 
 const formatSystemEntry = (
-  { systemName, currentInfluence, lastUpdate, isInConflict }: ParsedSystemData,
+  { systemName, currentInfluence, lastUpdate, isInConflict, tickStatus }: ParsedSystemData,
   index: number,
-  tickTime: Dayjs,
   locale: Locales
 ): string => {
   const systemInaraUrl = `https://inara.cz/starsystem/?search=${encodeURIComponent(systemName)}`
-  const isUpdateRecent = isAfterTime({ target: lastUpdate, isAfter: tickTime })
-  const updateStatus = isUpdateRecent ? '✅' : '❌'
-  const timeDifference = getPastTimeDifferenceFromNow({ pastTime: lastUpdate })
 
   const lines = [
     `${index + 1}. ${bold(`${currentInfluence}% - ${hyperlink(systemName, systemInaraUrl)}`)}`,
     isInConflict ? L[locale].faction.systems.inConflict() : '',
-    `> ${updateStatus} ${timeDifference}`,
+    `> ${tickStatus} ${formatRelativeTime(lastUpdate)}`,
   ]
 
   return lines.filter(Boolean).join('\n')
@@ -63,19 +62,15 @@ const formatSystemEntry = (
 const createFactionSystemsEmbed = (
   {
     factionSystems,
-    tickTime,
     pageIndex,
   }: {
     factionSystems: ParsedSystemData[]
-    tickTime: Dayjs
     pageIndex: number
   },
   { faction, guildFaction, locale }: Parameters<FactionCommandHandler>[0]['context']
 ) => {
   const description = factionSystems
-    .map((system, index) =>
-      formatSystemEntry(system, pageIndex * SYSTEMS_PER_PAGE + index, tickTime, locale)
-    )
+    .map((system, index) => formatSystemEntry(system, pageIndex * SYSTEMS_PER_PAGE + index, locale))
     .join('\n\n')
 
   return createEmbed({
@@ -83,7 +78,7 @@ const createFactionSystemsEmbed = (
       factionName: guildFaction.shortName,
     }),
     description: `${hyperlink('INARA', InaraUrl.minorFaction(faction.name))}\n${DIVIDER}\n${description}`,
-  })
+  }).setFooter({ text: L[locale].tick.statusLegend() })
 }
 
 const fetchFactionSystemsPage = async ({
@@ -118,13 +113,20 @@ const createSystemPage = ({
     .map((edge): ParsedSystemData | null => {
       const node = edge?.node
 
-      if (!node?.system?.name || !node.updatedAt) {
+      if (!node?.system?.name) {
         return null
       }
 
+      const lastUpdate = dayjs.utc(String(node.system.updatedAt))
+
       return {
         systemName: node.system.name,
-        lastUpdate: dayjs(String(node.updatedAt)).utc(),
+        lastUpdate,
+        tickStatus: getSystemTickStatusEmoji({
+          lastUpdate,
+          tickTime,
+          factionUpdates: getFactionUpdates(node.system.factionStates),
+        }),
         currentInfluence: round(node.influence * 100, INFLUENCE_DECIMAL_PLACES),
         isInConflict: isSystemInConflict({
           activeStates: node.activeStates,
@@ -132,7 +134,7 @@ const createSystemPage = ({
         }),
       }
     })
-    .filter((system): system is ParsedSystemData => Boolean(system))
+    .filter((system) => system !== null)
 
   if (!factionSystems.length && pageIndex === 0) {
     throw new DataParseError({ locale: context.locale })
@@ -142,7 +144,6 @@ const createSystemPage = ({
     embed: createFactionSystemsEmbed(
       {
         factionSystems,
-        tickTime,
         pageIndex,
       },
       context
@@ -154,10 +155,10 @@ const createSystemPage = ({
 
 export const factionSystemsHandler: FactionCommandHandler = async ({
   interaction,
-  context: { faction, guildFaction, locale, timezone },
+  context: { faction, guildFaction, locale },
 }) => {
   const [tickTime, factionSystemsConnection] = await Promise.all([
-    getTickTimeInTimezone({ locale, timezone }),
+    getTickTime({ locale }),
     fetchFactionSystemsPage({
       factionId: faction.elitehubVaultId,
     }),
@@ -171,7 +172,7 @@ export const factionSystemsHandler: FactionCommandHandler = async ({
     factionSystemsConnection,
     tickTime,
     pageIndex: 0,
-    context: { locale, faction, guildFaction, timezone },
+    context: { locale, faction, guildFaction },
   })
 
   let loadedPageCount = 1
@@ -194,7 +195,7 @@ export const factionSystemsHandler: FactionCommandHandler = async ({
         factionSystemsConnection: nextPage,
         tickTime,
         pageIndex: loadedPageCount,
-        context: { locale, faction, guildFaction, timezone },
+        context: { locale, faction, guildFaction },
       })
 
       loadedPageCount += 1

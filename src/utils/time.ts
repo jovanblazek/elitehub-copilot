@@ -1,10 +1,10 @@
 import type { Dayjs } from 'dayjs'
-import dayjs from 'dayjs'
+import { time, TimestampStyles } from 'discord.js'
 
-export const getPastTimeDifferenceFromNow = ({ pastTime }: { pastTime: Dayjs }) => {
-  const utcTimeNow = dayjs.utc()
-  return pastTime.utc().from(utcTimeNow)
-}
+/**
+ * Discord renders these in the timezone and language of each reader. They do not work in embed
+ * titles, footers, author names and field names.
+ */
+export const formatDateTime = (date: Dayjs) => time(date.unix(), TimestampStyles.LongDateShortTime)
 
-export const isAfterTime = ({ target, isAfter }: { target: Dayjs; isAfter: Dayjs }) =>
-  target.utc().isAfter(isAfter.utc())
+export const formatRelativeTime = (date: Dayjs) => time(date.unix(), TimestampStyles.RelativeTime)

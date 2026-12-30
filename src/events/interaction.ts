@@ -1,5 +1,4 @@
 import * as Sentry from '@sentry/node'
-import dayjs from 'dayjs'
 import type { Interaction } from 'discord.js'
 import { CommandHandlers } from '../commands'
 import { baseLocale, isLocale } from '../i18n/i18n-util'
@@ -50,12 +49,10 @@ export const onInteractionCreate = async (interaction: Interaction) => {
       guild = await getGuildFromDb({ guildId: interaction.guild.id })
     }
     if (handler && guild) {
-      dayjs.locale(guild.language)
       await handler({
         interaction,
         context: {
           locale: isLocale(guild.language) ? guild.language : baseLocale,
-          timezone: guild.timezone || 'UTC',
         },
       })
       isSuccess = true
@@ -101,7 +98,6 @@ export const onInteractionCreate = async (interaction: Interaction) => {
         guild_name: interaction.guild?.name,
         guild_member_count: interaction.guild?.memberCount,
         user_locale: guild?.language || 'en',
-        user_timezone: guild?.timezone || 'UTC',
         execution_time_ms: executionTime,
         success: isSuccess,
         error_type: errorType,

@@ -25,7 +25,6 @@ export const CopilotSubcommands = {
   faction: 'faction',
   tick: 'tick',
   language: 'language',
-  timezone: 'timezone',
   clear: 'clear',
 } as const
 
@@ -101,7 +100,7 @@ export const Languages = {
 
 export const RedisKeys = {
   galaxyTickTime: 'tickTime',
-  systemTickTime: ({ systemName }: { systemName: string }) => `tickTime:${systemName}`,
+  infomancerTickTime: 'infomancerTickTime',
   trackedFactions: 'trackedFactions',
   sseExpansion: ({ factionId }: { factionId: string }) => `sseExpansion:${factionId}`,
 } as const

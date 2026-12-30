@@ -10,10 +10,11 @@ import {
   FactionConflictsDocument,
   type FactionConflictsQuery,
 } from '../../graphql/generated/graphql'
-import { mapVaultStationType } from '../../graphql/utils'
+import { getFactionUpdates, mapVaultStationType } from '../../graphql/utils'
 import L from '../../i18n/i18n-node'
-import { getTickTimeInTimezone } from '../../utils'
-import { getPastTimeDifferenceFromNow, isAfterTime } from '../../utils/time'
+import { getTickTime } from '../../utils'
+import { getSystemTickStatusEmoji } from '../../utils/tickStatus'
+import { formatRelativeTime } from '../../utils/time'
 import type { FactionCommandHandler } from './types'
 
 const CONFLICTS_PER_EMBED = 6 // 4 fields per conflict = 25/4
@@ -29,18 +30,17 @@ type FactionInConflict = {
 type Conflict = {
   system: string
   lastUpdate: Dayjs
+  tickStatus: string
   status: string
   type: string
   faction1: FactionInConflict
   faction2: FactionInConflict
 }
 const printConflict = ({
-  tickTime,
   isLastConflict,
   conflictData: { conflict, targetFaction, enemyFaction },
   commandContext: { locale, guildFaction },
 }: {
-  tickTime: Dayjs
   isLastConflict: boolean
   conflictData: {
     conflict: Conflict
@@ -53,9 +53,7 @@ const printConflict = ({
   return [
     {
       name: `${Emojis.system} ${conflict.system}`,
-      value: quote(
-        `${isAfterTime({ target: conflict.lastUpdate, isAfter: tickTime }) ? '✅' : '❌'} ${getPastTimeDifferenceFromNow({ pastTime: conflict.lastUpdate })}`
-      ),
+      value: quote(`${conflict.tickStatus} ${formatRelativeTime(conflict.lastUpdate)}`),
     },
     {
       name: `${inlineCode(targetFaction.daysWon.toString())} - ${guildFaction.shortName}`,
@@ -83,10 +81,8 @@ const printConflict = ({
 const createFactionConflictsEmbed = (
   {
     factionConflicts,
-    tickTime,
   }: {
     factionConflicts: Conflict[]
-    tickTime: Dayjs
   },
   context: Parameters<FactionCommandHandler>[0]['context']
 ) => {
@@ -106,12 +102,11 @@ const createFactionConflictsEmbed = (
     return embed
   }
 
-  embed.addFields(
+  embed.setFooter({ text: L[locale].tick.statusLegend() }).addFields(
     factionConflicts.flatMap((conflict, index) => {
       const isLastConflict = index === conflictsLength - 1
       if (conflict.faction1.isTargetFaction) {
         return printConflict({
-          tickTime,
           isLastConflict,
           conflictData: {
             conflict,
@@ -122,7 +117,6 @@ const createFactionConflictsEmbed = (
         })
       }
       return printConflict({
-        tickTime,
         isLastConflict,
         conflictData: {
           conflict,
@@ -172,10 +166,16 @@ export const createConflictPage = ({
       }
 
       const isStoredFirst = node.factionId === context.faction.elitehubVaultId
+      const lastUpdate = dayjs.utc(String(node.system.updatedAt))
 
       return {
         system: node.system.name,
-        lastUpdate: dayjs(String(node.updatedAt)).utc(),
+        lastUpdate,
+        tickStatus: getSystemTickStatusEmoji({
+          lastUpdate,
+          tickTime,
+          factionUpdates: getFactionUpdates(node.system.factionStates),
+        }),
         status: node.status.toLowerCase(),
         type: node.type.toLowerCase(),
         faction1: {
@@ -194,13 +194,12 @@ export const createConflictPage = ({
         },
       }
     })
-    .filter((conflict): conflict is Conflict => Boolean(conflict))
+    .filter((conflict) => conflict !== null)
 
   return {
     embed: createFactionConflictsEmbed(
       {
         factionConflicts: mappedConflicts,
-        tickTime,
       },
       context
     ),
@@ -210,10 +209,10 @@ export const createConflictPage = ({
 }
 
 export const factionConflictsHandler: FactionCommandHandler = async ({ interaction, context }) => {
-  const { faction, timezone, locale } = context
+  const { faction, locale } = context
 
   const [tickTime, factionConflictsConnection] = await Promise.all([
-    getTickTimeInTimezone({ locale, timezone }),
+    getTickTime({ locale }),
     fetchFactionConflictPage({
       factionId: faction.elitehubVaultId,
     }),

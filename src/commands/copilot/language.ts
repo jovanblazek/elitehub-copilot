@@ -19,7 +19,7 @@ export const copilotLanguageHandler: CommandHandler = async ({
   }
   await Prisma.guild.upsert({
     where: { id: guildId },
-    create: { id: guildId, language: newLocale, timezone: 'UTC' },
+    create: { id: guildId, language: newLocale },
     update: { language: newLocale },
   })
   await interaction.editReply(L[newLocale].copilot.language.saved())

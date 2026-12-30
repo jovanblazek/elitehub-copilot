@@ -11,7 +11,6 @@ export type CommandHandlerArgs<ContextExtension = Record<string, unknown>> = {
   interaction: ChatInputCommandInteraction<CacheType>
   context: {
     locale: Locales
-    timezone: string
   } & ContextExtension
 }
 
