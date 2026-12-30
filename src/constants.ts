@@ -13,7 +13,6 @@ export const CommandNames = {
 export const NearestSubcommands = {
   broker: 'broker',
   trader: 'trader',
-  factors: 'factors',
 } as const
 
 export const FactionSubcommands = {
@@ -52,6 +51,7 @@ export const DIVIDER = '━━━━━━━━━━━━━━━━━━�
 export const Emojis = {
   system: '<:system:822765748111671326>',
   coriolis: '<:coriolis:1409231194763169884>',
+  dodec: '<:dodec:1587780233032110190>',
   ocellus: '<:ocellus:1409231223527706714>',
   orbis: '<:orbis:1409231244415467560>',
   outpost: '<:outpost:1409231261993799853>',
@@ -63,6 +63,7 @@ export const Emojis = {
 
 export enum StationType {
   Coriolis = 'coriolis',
+  Dodec = 'dodec',
   Ocellus = 'ocellus',
   Orbis = 'orbis',
   Outpost = 'outpost',
@@ -74,6 +75,7 @@ export enum StationType {
 
 export const StationTypeEmojis = {
   [StationType.Coriolis]: Emojis.coriolis,
+  [StationType.Dodec]: Emojis.dodec,
   [StationType.Ocellus]: Emojis.ocellus,
   [StationType.Orbis]: Emojis.orbis,
   [StationType.Outpost]: Emojis.outpost,

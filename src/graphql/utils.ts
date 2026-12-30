@@ -3,6 +3,7 @@ import { StationType } from '../constants'
 const VaultToInternalStationType: Partial<Record<string, StationType>> = {
   AsteroidBase: StationType.AsteroidStation,
   Coriolis: StationType.Coriolis,
+  Dodec: StationType.Dodec,
   MegaShip: StationType.Megaship,
   Ocellus: StationType.Ocellus,
   OnFootSettlement: StationType.PlanetarySettlement,

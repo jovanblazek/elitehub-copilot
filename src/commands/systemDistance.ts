@@ -1,32 +1,9 @@
 import { SlashCommandBuilder } from 'discord.js'
-import got from 'got'
 import { SystemNotFoundError } from '../classes'
 import { CommandNames } from '../constants'
 import { createEmbed } from '../embeds'
-import { toUpperCaseFirstLetter } from '../utils'
+import { fetchSystemCoords, toUpperCaseFirstLetter } from '../utils'
 import type { Command } from './types'
-
-type SystemData = {
-  name: string
-  coords: {
-    x: number
-    y: number
-    z: number
-  }
-}
-
-const getSystemCoords = async (systemName: string) => {
-  const url = `https://www.edsm.net/api-v1/system?systemName=${encodeURIComponent(
-    systemName
-  )}&showCoordinates=1`
-
-  const fetchedData: SystemData = await got(url).json()
-  // EDSM returns [] on error (e.g. wrong system name)
-  if (Array.isArray(fetchedData)) {
-    return null
-  }
-  return fetchedData.coords
-}
 
 const SystemDistance: Command = {
   builder: new SlashCommandBuilder()
@@ -44,8 +21,8 @@ const SystemDistance: Command = {
     const system1 = interaction.options.getString('from', true)
     const system2 = interaction.options.getString('to', true)
 
-    const coords1 = await getSystemCoords(system1)
-    const coords2 = await getSystemCoords(system2)
+    const coords1 = await fetchSystemCoords(system1)
+    const coords2 = await fetchSystemCoords(system2)
 
     if (!coords1 || !coords2) {
       throw new SystemNotFoundError({ locale, systemName: !coords1 ? system1 : system2 })

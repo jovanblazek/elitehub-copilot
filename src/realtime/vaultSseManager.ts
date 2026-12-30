@@ -15,15 +15,15 @@ async function handleVaultSseMessage({
   eventType,
   connectionKey,
   factionIds,
-  event,
+  data,
 }: {
   eventType: SseEventType
   connectionKey: string
   factionIds: string[]
-  event: MessageEvent<string>
+  data: string
 }) {
   try {
-    const parsedJson = JSON.parse(event.data)
+    const parsedJson = JSON.parse(data)
     const payload = SseEventSchemaMap[eventType].parse(parsedJson)
 
     if (payload.event !== eventType) {
@@ -57,7 +57,7 @@ async function handleVaultSseMessage({
       scope.setTag('eventType', eventType)
       scope.setTag('connectionKey', connectionKey)
       scope.setContext('VaultSSEMessage', {
-        data: event.data,
+        data,
         factionIds,
       })
       Sentry.captureException(error)
@@ -113,7 +113,7 @@ function createVaultEventSource(subscription: SseSubscription) {
       eventType,
       connectionKey,
       factionIds,
-      event: event as MessageEvent<string>,
+      data: event.data as string,
     })
   })
 

@@ -8,8 +8,6 @@
     "node_modules/**/*",
     "build",
     "**/*.test.*",
-    "**/*.spec.*",
-    "./tests/__snapshots__",
-    "./tests/*"
+    "**/*.spec.*"
   ]
 }

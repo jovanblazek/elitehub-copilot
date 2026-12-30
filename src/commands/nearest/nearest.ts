@@ -2,20 +2,18 @@ import { SlashCommandBuilder } from 'discord.js'
 import { CommandNames, NearestSubcommands } from '../../constants'
 import type { Command } from '../types'
 import { PARAMS } from './constants'
-import { nearestInterstellarFactorsHandler } from './interstellarFactors'
 import { nearestMaterialTraderHandler } from './materialTrader'
 import { nearestTechBrokerHandler } from './techBroker'
 
 const SubcommandHandlers = {
   [NearestSubcommands.broker]: nearestTechBrokerHandler,
   [NearestSubcommands.trader]: nearestMaterialTraderHandler,
-  [NearestSubcommands.factors]: nearestInterstellarFactorsHandler,
 }
 
 const Nearest: Command = {
   builder: new SlashCommandBuilder()
     .setName(CommandNames.nearest)
-    .setDescription('Get nearest tech brokers, material traders or interstellar factors')
+    .setDescription('Get nearest tech brokers or material traders')
     .addSubcommand((subcommand) =>
       subcommand
         .setName(NearestSubcommands.broker)
@@ -28,14 +26,6 @@ const Nearest: Command = {
       subcommand
         .setName(NearestSubcommands.trader)
         .setDescription('Get nearest material traders')
-        .addStringOption((option) =>
-          option.setName(PARAMS.system).setDescription('Your location').setRequired(true)
-        )
-    )
-    .addSubcommand((subcommand) =>
-      subcommand
-        .setName(NearestSubcommands.factors)
-        .setDescription('Get nearest interstellar factors')
         .addStringOption((option) =>
           option.setName(PARAMS.system).setDescription('Your location').setRequired(true)
         )

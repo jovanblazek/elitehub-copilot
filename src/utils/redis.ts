@@ -2,6 +2,7 @@ import RedisClient from 'ioredis'
 import { uniqBy } from 'lodash'
 import { RedisKeys } from '../constants'
 import { Prisma } from './prismaClient'
+import './environment'
 
 const { REDIS_PORT, REDIS_USERNAME, REDIS_PASSWORD, REDIS_HOST } = process.env
 

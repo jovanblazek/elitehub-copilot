@@ -1,0 +1,9 @@
+query SystemByName($name: String!) {
+  systems(condition: { name: $name }, first: 1) {
+    nodes {
+      x
+      y
+      z
+    }
+  }
+}

@@ -203,12 +203,6 @@ type RootTranslation = {
 		 */
 		title: string
 	}
-	interstellarFactors: {
-		/**
-		 * I​n​t​e​r​s​t​e​l​l​a​r​ ​F​a​c​t​o​r​s
-		 */
-		title: string
-	}
 	tick: {
 		/**
 		 * L​a​s​t​ ​T​i​c​k
@@ -672,12 +666,6 @@ export type TranslationFunctions = {
 	materialTrader: {
 		/**
 		 * Material Traders
-		 */
-		title: () => LocalizedString
-	}
-	interstellarFactors: {
-		/**
-		 * Interstellar Factors
 		 */
 		title: () => LocalizedString
 	}

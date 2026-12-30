@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { getTechBrokerType } from '../stationServiceTypes'
+
+describe('getTechBrokerType', () => {
+  it('is human on Dodec despite High Tech', () => {
+    const economies = [{ name: 'HighTech', proportion: 1 } as const]
+    expect(getTechBrokerType({ economies, stationType: 'Dodec' })).toBe('Human')
+  })
+
+  it.each([
+    { highTech: 0.67, industrial: 0.33, expected: 'Guardian' },
+    { highTech: 0, industrial: 0.12, expected: 'Human' },
+    { highTech: 0.5, industrial: 0.5, expected: null },
+  ])(
+    'is $expected for $highTech High Tech and $industrial Industrial',
+    ({ highTech, industrial, expected }) => {
+      const economies = [
+        { name: 'Refinery', proportion: 0.88 } as const,
+        { name: 'HighTech', proportion: highTech } as const,
+        { name: 'Industrial', proportion: industrial } as const,
+      ]
+      expect(getTechBrokerType({ economies, stationType: 'Coriolis' })).toBe(expected)
+    }
+  )
+})
