@@ -1,11 +1,12 @@
 import * as Sentry from '@sentry/node'
-import { type ErrorEvent, EventSource } from 'eventsource'
-import { ELITEHUB_VAULT_API_KEY_HEADER, getEliteHubVaultRealtimeSseUrl } from '../graphql/client'
+import type { EventSource } from 'eventsource'
+import { getEliteHubVaultRealtimeSseUrl } from '../graphql/client'
 import { VaultRealtimeQueue } from '../mq/queues/vaultRealtime'
 import logger from '../utils/logger'
 import { Prisma } from '../utils/prismaClient'
 import { SseEventSchemaMap, type SseEventType, type SseSubscription } from './types'
 import { buildSseSubscriptions, getSseSubscriptionKey } from './utils'
+import { openVaultEventSource } from './vaultEventSource'
 
 type ActiveConnection = {
   eventSource: EventSource
@@ -65,50 +66,21 @@ async function handleVaultSseMessage({
   }
 }
 
-function createVaultEventSource(subscription: SseSubscription) {
+function createFactionEventSource(subscription: SseSubscription) {
   const { eventType, factionIds } = subscription
   const connectionKey = getSseSubscriptionKey(subscription)
-  const url = getEliteHubVaultRealtimeSseUrl({
-    eventType,
-    factionIds,
+  const eventSource = openVaultEventSource({
+    url: getEliteHubVaultRealtimeSseUrl({ eventType, factionIds }),
+    connectionKey,
   })
 
-  if (process.env.NODE_ENV === 'production' && !process.env.ELITEHUB_VAULT_API_KEY) {
-    throw new Error('Missing ELITEHUB_VAULT_API_KEY in production')
-  }
-
-  if (!process.env.ELITEHUB_VAULT_API_KEY) {
-    logger.warn('[Vault SSE] Missing ELITEHUB_VAULT_API_KEY. SSE connections will be disabled.')
-    logger.debug('[Vault SSE] URL: %s', url)
-    return null
-  }
-
-  const eventSource = new EventSource(url, {
-    fetch: (input, init) =>
-      fetch(input, {
-        ...init,
-        headers: {
-          ...init.headers,
-          [ELITEHUB_VAULT_API_KEY_HEADER]: process.env.ELITEHUB_VAULT_API_KEY,
-        },
-      }),
-  })
-
-  eventSource.addEventListener('open', () => {
+  eventSource?.addEventListener('open', () => {
     logger.info(
       `[Vault SSE] Opened ${eventType} connection for ${factionIds.length} faction(s): ${connectionKey}`
     )
   })
 
-  eventSource.addEventListener('error', (error: ErrorEvent) => {
-    logger.warn(
-      `[Vault SSE] ${connectionKey} error${error.code ? ` (${error.code})` : ''}: ${
-        error.message || 'unknown'
-      }`
-    )
-  })
-
-  eventSource.addEventListener(eventType, (event) => {
+  eventSource?.addEventListener(eventType, (event) => {
     void handleVaultSseMessage({
       eventType,
       connectionKey,
@@ -174,7 +146,7 @@ class VaultSseManager {
         return
       }
 
-      const eventSource = createVaultEventSource(subscription)
+      const eventSource = createFactionEventSource(subscription)
       if (!eventSource) {
         return
       }

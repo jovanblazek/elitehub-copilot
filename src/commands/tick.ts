@@ -1,37 +1,19 @@
-import { bold, hyperlink, SlashCommandBuilder } from 'discord.js'
+import { SlashCommandBuilder } from 'discord.js'
 import { CommandNames } from '../constants'
-import { createEmbed } from '../embeds'
-import L from '../i18n/i18n-node'
-import { getTickTimeInTimezone, wasTickToday } from '../utils'
-import { getPastTimeDifferenceFromNow } from '../utils/time'
+import { createTickEmbed } from '../embeds'
+import { getTickTime } from '../utils'
 import type { Command } from './types'
 
 const TickCommand: Command = {
   builder: new SlashCommandBuilder()
     .setName(CommandNames.tick)
     .setDescription('Get latest tick time'),
-  handler: async ({ interaction, context: { locale, timezone } }) => {
+  handler: async ({ interaction, context: { locale } }) => {
     await interaction.deferReply()
 
-    const tickTime = await getTickTimeInTimezone({ locale, timezone })
-    const wasToday = wasTickToday({
-      tickTime,
-      timezone,
-    })
+    const tickTime = await getTickTime({ locale })
 
-    const differenceFromNow = getPastTimeDifferenceFromNow({ pastTime: tickTime })
-
-    await interaction.editReply({
-      embeds: [
-        createEmbed({
-          title: L[locale].tick.title(),
-          description: `${bold(tickTime.format('DD.MM.YYYY HH:mm'))}
-            ${differenceFromNow}\n
-            ${L[locale].tick.wasToday()}: ${wasToday ? '✅' : '❌'}\n
-            ${hyperlink(L[locale].tick.source(), 'http://tick.infomancer.uk/galtick.json')}`,
-        }),
-      ],
-    })
+    await interaction.editReply({ embeds: [createTickEmbed({ tickTime, locale })] })
   },
 }
 

@@ -7,12 +7,10 @@ import { copilotClearHandler } from './clear'
 import { copilotFactionHandler } from './faction'
 import { copilotLanguageHandler } from './language'
 import { copilotTickReportChannelHandler } from './tickReportChannel'
-import { copilotTimezoneHandler } from './timezone'
 
 const SubcommandHandlers = {
   [CopilotSubcommands.faction]: copilotFactionHandler,
   [CopilotSubcommands.language]: copilotLanguageHandler,
-  [CopilotSubcommands.timezone]: copilotTimezoneHandler,
   [CopilotSubcommands.tick]: copilotTickReportChannelHandler,
   [CopilotSubcommands.clear]: copilotClearHandler,
 }
@@ -60,14 +58,6 @@ const Copilot: Command = {
             .setDescription('Language')
             .setRequired(true)
             .addChoices(...Object.entries(Languages).map(([key, value]) => ({ name: key, value })))
-        )
-    )
-    .addSubcommand((subcommand) =>
-      subcommand
-        .setName(CopilotSubcommands.timezone)
-        .setDescription('Set bot timezone')
-        .addStringOption((option) =>
-          option.setName('timezone').setDescription('Timezone name').setRequired(true)
         )
     )
     .addSubcommand((subcommand) =>

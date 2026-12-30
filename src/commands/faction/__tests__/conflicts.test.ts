@@ -13,7 +13,11 @@ const createFields = (first: typeof us, second: typeof us) =>
           cursor: 'cursor',
           node: {
             factionId: first.id,
-            system: { name: 'Sol' },
+            system: {
+              name: 'Sol',
+              updatedAt: '2026-12-30T08:00:00.000Z',
+              factionStates: { nodes: [] },
+            },
             faction: { name: first.name },
             factionStake: first.station,
             factionStakeStation: null,
@@ -24,7 +28,6 @@ const createFields = (first: typeof us, second: typeof us) =>
             opponentWonDays: second.wonDays,
             status: 'Active',
             type: 'War',
-            updatedAt: '2026-12-30T08:00:00.000Z',
           },
         },
       ],
@@ -33,7 +36,6 @@ const createFields = (first: typeof us, second: typeof us) =>
     tickTime: dayjs('2026-12-30T07:00:00.000Z'),
     context: {
       locale: 'en',
-      timezone: 'UTC',
       faction: {
         id: 1,
         name: us.name,

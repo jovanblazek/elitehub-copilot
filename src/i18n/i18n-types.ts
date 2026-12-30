@@ -82,31 +82,6 @@ type RootTranslation = {
 			 */
 			saved: string
 		}
-		timezone: {
-			/**
-			 * T​i​m​e​z​o​n​e​ ​s​e​t​t​i​n​g​s​ ​s​a​v​e​d​.
-			 */
-			saved: string
-			/**
-			 * T​i​m​e​z​o​n​e​ ​s​e​t​u​p​ ​c​a​n​c​e​l​e​d​.​ ​I​f​ ​y​o​u​ ​a​r​e​ ​h​a​v​i​n​g​ ​t​r​o​u​b​l​e​ ​s​e​t​t​i​n​g​ ​u​p​ ​t​i​m​e​z​o​n​e​,​ ​t​r​y​ ​t​o​ ​f​i​n​d​ ​y​o​u​r​ ​t​i​m​e​z​o​n​e​ ​o​n​ ​[​t​h​i​s​ ​s​i​t​e​]​(​h​t​t​p​s​:​/​/​g​i​s​t​.​g​i​t​h​u​b​.​c​o​m​/​d​i​o​g​o​c​a​p​e​l​a​/​1​2​c​6​6​1​7​f​c​8​7​6​0​7​d​1​1​f​d​6​2​d​2​a​4​f​4​2​b​0​2​a​)​.
-			 */
-			canceled: string
-			/**
-			 * C​o​u​l​d​ ​n​o​t​ ​f​i​n​d​ ​t​i​m​e​z​o​n​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.​ ​T​r​y​ ​t​o​ ​f​i​n​d​ ​y​o​u​r​ ​t​i​m​e​z​o​n​e​ ​o​n​ ​[​t​h​i​s​ ​s​i​t​e​]​(​h​t​t​p​s​:​/​/​g​i​s​t​.​g​i​t​h​u​b​.​c​o​m​/​d​i​o​g​o​c​a​p​e​l​a​/​1​2​c​6​6​1​7​f​c​8​7​6​0​7​d​1​1​f​d​6​2​d​2​a​4​f​4​2​b​0​2​a​)​.
-			 */
-			notFound: string
-			confirm: {
-				/**
-				 * I​s​ ​t​h​i​s​ ​i​n​f​o​r​m​a​t​i​o​n​ ​c​o​r​r​e​c​t​?
-				 */
-				title: string
-				/**
-				 * C​u​r​r​e​n​t​ ​t​i​m​e​:​ ​{​c​u​r​r​e​n​t​T​i​m​e​}
-				 * @param {unknown} currentTime
-				 */
-				description: RequiredParams<'currentTime'>
-			}
-		}
 		tickReportChannel: {
 			/**
 			 * C​u​r​r​e​n​t​ ​t​i​c​k​ ​r​e​p​o​r​t​i​n​g​ ​c​h​a​n​n​e​l
@@ -208,14 +183,31 @@ type RootTranslation = {
 		 * L​a​s​t​ ​T​i​c​k
 		 */
 		title: string
+		phase: {
+			/**
+			 * �​�​ ​S​y​s​t​e​m​s​ ​a​r​e​ ​u​p​d​a​t​i​n​g​ ​o​n​e​ ​b​y​ ​o​n​e​.​ ​M​o​s​t​ ​t​i​c​k​ ​w​i​t​h​i​n​ ​a​ ​f​e​w​ ​h​o​u​r​s​,​ ​t​h​e​ ​l​a​s​t​ ​o​n​e​s​ ​s​h​o​u​l​d​ ​b​e​ ​d​o​n​e​ ​{​w​a​v​e​E​n​d​}​.
+			 * @param {string} waveEnd
+			 */
+			wave: RequiredParams<'waveEnd'>
+			/**
+			 * ✅​ ​A​l​l​ ​s​y​s​t​e​m​s​ ​s​h​o​u​l​d​ ​b​e​ ​u​p​d​a​t​e​d​.​ ​N​o​ ​m​o​r​e​ ​c​h​a​n​g​e​s​ ​a​r​e​ ​e​x​p​e​c​t​e​d​ ​u​n​t​i​l​ ​t​h​e​ ​n​e​x​t​ ​t​i​c​k​.
+			 */
+			settled: string
+			/**
+			 * ⏳​ ​T​h​e​ ​n​e​x​t​ ​t​i​c​k​ ​i​s​ ​d​u​e​ ​a​n​d​ ​m​a​y​ ​a​l​r​e​a​d​y​ ​b​e​ ​u​n​d​e​r​ ​w​a​y​.
+			 */
+			nextDue: string
+		}
 		/**
-		 * T​o​d​a​y
+		 * N​e​x​t​ ​t​i​c​k​ ​e​x​p​e​c​t​e​d​ ​a​r​o​u​n​d​ ​{​t​i​m​e​}​ ​(​{​r​e​l​a​t​i​v​e​T​i​m​e​}​)
+		 * @param {string} relativeTime
+		 * @param {string} time
 		 */
-		wasToday: string
+		next: RequiredParams<'relativeTime' | 'time'>
 		/**
-		 * S​o​u​r​c​e
+		 * ✅​ ​T​i​c​k​e​d​ ​·​ ​⏳​ ​M​a​y​ ​s​t​i​l​l​ ​t​i​c​k​ ​·​ ​❌​ ​D​a​t​a​ ​f​r​o​m​ ​b​e​f​o​r​e​ ​t​h​e​ ​t​i​c​k
 		 */
-		source: string
+		statusLegend: string
 	}
 	systemInfo: {
 		/**
@@ -224,10 +216,11 @@ type RootTranslation = {
 		 */
 		title: RequiredParams<'systemName'>
 		/**
-		 * L​a​s​t​ ​u​p​d​a​t​e​:​ ​{​t​i​m​e​}
-		 * @param {unknown} time
+		 * L​a​s​t​ ​u​p​d​a​t​e​:​ ​{​t​i​m​e​}​ ​(​{​r​e​l​a​t​i​v​e​T​i​m​e​}​)
+		 * @param {string} relativeTime
+		 * @param {string} time
 		 */
-		lastUpdate: RequiredParams<'time'>
+		lastUpdate: RequiredParams<'relativeTime' | 'time'>
 	}
 	commanderProfile: {
 		/**
@@ -555,30 +548,6 @@ export type TranslationFunctions = {
 			 */
 			saved: () => LocalizedString
 		}
-		timezone: {
-			/**
-			 * Timezone settings saved.
-			 */
-			saved: () => LocalizedString
-			/**
-			 * Timezone setup canceled. If you are having trouble setting up timezone, try to find your timezone on [this site](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).
-			 */
-			canceled: () => LocalizedString
-			/**
-			 * Could not find timezone with that name. Try to find your timezone on [this site](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).
-			 */
-			notFound: () => LocalizedString
-			confirm: {
-				/**
-				 * Is this information correct?
-				 */
-				title: () => LocalizedString
-				/**
-				 * Current time: {currentTime}
-				 */
-				description: (arg: { currentTime: unknown }) => LocalizedString
-			}
-		}
 		tickReportChannel: {
 			/**
 			 * Current tick reporting channel
@@ -674,14 +643,28 @@ export type TranslationFunctions = {
 		 * Last Tick
 		 */
 		title: () => LocalizedString
+		phase: {
+			/**
+			 * 🌊 Systems are updating one by one. Most tick within a few hours, the last ones should be done {waveEnd}.
+			 */
+			wave: (arg: { waveEnd: string }) => LocalizedString
+			/**
+			 * ✅ All systems should be updated. No more changes are expected until the next tick.
+			 */
+			settled: () => LocalizedString
+			/**
+			 * ⏳ The next tick is due and may already be under way.
+			 */
+			nextDue: () => LocalizedString
+		}
 		/**
-		 * Today
+		 * Next tick expected around {time} ({relativeTime})
 		 */
-		wasToday: () => LocalizedString
+		next: (arg: { relativeTime: string, time: string }) => LocalizedString
 		/**
-		 * Source
+		 * ✅ Ticked · ⏳ May still tick · ❌ Data from before the tick
 		 */
-		source: () => LocalizedString
+		statusLegend: () => LocalizedString
 	}
 	systemInfo: {
 		/**
@@ -689,9 +672,9 @@ export type TranslationFunctions = {
 		 */
 		title: (arg: { systemName: unknown }) => LocalizedString
 		/**
-		 * Last update: {time}
+		 * Last update: {time} ({relativeTime})
 		 */
-		lastUpdate: (arg: { time: unknown }) => LocalizedString
+		lastUpdate: (arg: { relativeTime: string, time: string }) => LocalizedString
 	}
 	commanderProfile: {
 		/**

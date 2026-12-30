@@ -24,17 +24,6 @@ const sk = {
     language: {
       saved: 'Nastavenia jazyka uložené.',
     },
-    timezone: {
-      saved: 'Nastavenie časového pásma uložené.',
-      canceled:
-        'Nastavenie časového pásma bolo zrušené. Ak máte problémy s nastavením časového pásma, skúste nájsť vaše časové pásmo na [tejto stránke](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).',
-      notFound:
-        'Nepodarilo sa nájsť časového pásma s týmto názvom. Skúste nájsť vaše časové pásmo na [tejto stránke](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a).',
-      confirm: {
-        title: 'Sú tieto informácie správne?',
-        description: 'Aktuálny čas: {currentTime}',
-      },
-    },
     tickReportChannel: {
       title: 'Aktuálny kanál pre hlásenie tickov',
       description: 'Kanál: {channel}\nSte si istí, že ho chcete odstrániť?',
@@ -72,12 +61,18 @@ const sk = {
   },
   tick: {
     title: 'Posledný Tick',
-    wasToday: 'Dnes',
-    source: 'Zdroj',
+    phase: {
+      wave: '🌊 Systémy sa postupne aktualizujú. Väčšina do pár hodín, posledné by mali byť hotové {waveEnd}.',
+      settled:
+        '✅ Všetky systémy by mali byť aktualizované. Do ďalšieho ticku sa neočakávajú zmeny.',
+      nextDue: '⏳ Ďalší tick by mal nastať každú chvíľu, alebo už prebieha.',
+    },
+    next: 'Ďalší tick sa očakáva okolo {time} ({relativeTime})',
+    statusLegend: '✅ Po ticku · ⏳ Tick môže ešte prísť · ❌ Dáta spred ticku',
   },
   systemInfo: {
     title: 'Frakcie v {systemName}',
-    lastUpdate: 'Posledná aktualizácia: {time}',
+    lastUpdate: 'Posledná aktualizácia: {time} ({relativeTime})',
   },
   commanderProfile: {
     notFound:

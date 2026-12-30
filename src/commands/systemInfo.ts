@@ -5,9 +5,13 @@ import { isEmpty } from 'lodash'
 import { DataParseError, SystemNotFoundError } from '../classes'
 import { CommandNames, DIVIDER } from '../constants'
 import { createEmbed } from '../embeds'
+import { createEliteHubVaultClient } from '../graphql/client'
+import { SystemFactionUpdatesDocument } from '../graphql/generated/graphql'
 import L from '../i18n/i18n-node'
-import { getTickTimeInTimezone } from '../utils'
-import { isAfterTime } from '../utils/time'
+import { getTickTime } from '../utils'
+import logger from '../utils/logger'
+import { getFactionUpdateTimes, getSystemTickStatusEmoji } from '../utils/tickStatus'
+import { formatDateTime, formatRelativeTime } from '../utils/time'
 import type { Command } from './types'
 
 type Faction = {
@@ -48,6 +52,20 @@ const parseSystemData = (response: EdsmResponse) => {
   return { systemName, systemData, lastUpdate }
 }
 
+/** The rest of the command works without Vault, so its errors only make the tick status less exact. */
+const fetchFactionUpdateTimes = async (systemName: string) => {
+  try {
+    const { systems } = await createEliteHubVaultClient().request(SystemFactionUpdatesDocument, {
+      name: systemName,
+    })
+    const system = systems?.nodes[0]
+    return system ? getFactionUpdateTimes(system.factionStates) : []
+  } catch (error) {
+    logger.warn(error, `[System Info] Failed to fetch faction updates of ${systemName}`)
+    return []
+  }
+}
+
 const getStates = (faction: Omit<Faction, 'lastUpdate'>) => {
   const pendingStates = faction.pendingStates.map(({ state }) => state).join(', ')
   const activeStates = faction.activeStates.map(({ state }) => state).join(', ')
@@ -76,7 +94,7 @@ const SystemInfo: Command = {
     .addStringOption((option) =>
       option.setName('system').setDescription('System to lookup').setRequired(true)
     ),
-  handler: async ({ interaction, context: { locale, timezone } }) => {
+  handler: async ({ interaction, context: { locale } }) => {
     await interaction.deferReply()
 
     const systemNameInput = interaction.options.getString('system') || 'Sol'
@@ -94,19 +112,23 @@ const SystemInfo: Command = {
       throw new DataParseError({ locale })
     }
     const { systemName, systemData, lastUpdate } = parsedData
-    const tickTime = await getTickTimeInTimezone({ locale, timezone })
+    const [tickTime, factionUpdateTimes] = await Promise.all([
+      getTickTime({ locale }),
+      fetchFactionUpdateTimes(systemName),
+    ])
+    const tickStatusEmoji = getSystemTickStatusEmoji({ lastUpdate, tickTime, factionUpdateTimes })
 
     const embed = createEmbed({
       title: L[locale].systemInfo.title({ systemName }),
-      description: `${hyperlink(
-        'INARA',
-        `https://inara.cz/starsystem/?search=${systemNameWeb}`
-      )}\n${DIVIDER}`,
-    }).setFooter({
-      text: `${L[locale].systemInfo.lastUpdate({
-        time: lastUpdate.tz(timezone).format('DD.MM.YYYY HH:mm'),
-      })} ${isAfterTime({ target: lastUpdate, isAfter: tickTime }) ? `✅` : `❌`}`,
-    })
+      description: [
+        hyperlink('INARA', `https://inara.cz/starsystem/?search=${systemNameWeb}`),
+        `${tickStatusEmoji} ${L[locale].systemInfo.lastUpdate({
+          time: formatDateTime(lastUpdate),
+          relativeTime: formatRelativeTime(lastUpdate),
+        })}`,
+        DIVIDER,
+      ].join('\n'),
+    }).setFooter({ text: L[locale].tick.statusLegend() })
 
     embed.addFields(
       systemData.map((faction) => ({

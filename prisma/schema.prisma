@@ -13,7 +13,6 @@ datasource db {
 model Guild {
   id                  String    @id // Discord guild ID
   language            String    @default("en")
-  timezone            String
   tickReportChannelId String?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime? @default(now()) @updatedAt

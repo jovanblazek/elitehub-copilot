@@ -7,10 +7,10 @@ export type EliteHubVaultClient = GraphQLClient
 
 export const getEliteHubVaultRealtimeSseUrl = ({
   eventType,
-  factionIds,
+  factionIds = [],
 }: {
-  eventType: 'factionStateChanged' | 'factionControlThreatChanged'
-  factionIds: string[]
+  eventType: 'factionStateChanged' | 'factionControlThreatChanged' | 'galaxyTickDetected'
+  factionIds?: string[]
 }) => {
   const url = new URL('/realtime/sse', ELITEHUB_VAULT_API_URL)
   url.searchParams.set('eventType', eventType)

@@ -6,6 +6,12 @@ query FactionConflicts($factionId: UUID!, $first: Int!, $after: Cursor) {
         factionId
         system {
           name
+          updatedAt
+          factionStates(first: 10) {
+            nodes {
+              updatedAt
+            }
+          }
         }
         faction {
           name
@@ -25,7 +31,6 @@ query FactionConflicts($factionId: UUID!, $first: Int!, $after: Cursor) {
         opponentWonDays
         status
         type
-        updatedAt
       }
     }
     pageInfo {
