@@ -1,4 +1,3 @@
-# Vault stores each conflict once, with its factions in either order, so both orders are looked up.
 query ConflictDetailsByOpponent($factionId: UUID!, $systemId: UUID!, $opponentFactionId: UUID!) {
   system(id: $systemId) {
     name
@@ -9,33 +8,24 @@ query ConflictDetailsByOpponent($factionId: UUID!, $systemId: UUID!, $opponentFa
   opponentFaction: faction(id: $opponentFactionId) {
     name
   }
-  conflict: factionConflictByFactionIdAndSystemIdAndOpponentFactionId(
-    factionId: $factionId
-    systemId: $systemId
-    opponentFactionId: $opponentFactionId
+  factionConflicts(
+    condition: { systemId: $systemId, involvesFactionIds: [$factionId, $opponentFactionId] }
+    first: 1
   ) {
-    ...ConflictSides
+    nodes {
+      factionId
+      factionStakeStation {
+        name
+        stationType
+      }
+      factionWonDays
+      opponentStakeStation {
+        name
+        stationType
+      }
+      opponentWonDays
+      status
+      type
+    }
   }
-  swappedConflict: factionConflictByFactionIdAndSystemIdAndOpponentFactionId(
-    factionId: $opponentFactionId
-    systemId: $systemId
-    opponentFactionId: $factionId
-  ) {
-    ...ConflictSides
-  }
-}
-
-fragment ConflictSides on FactionConflict {
-  factionStakeStation {
-    name
-    stationType
-  }
-  factionWonDays
-  opponentStakeStation {
-    name
-    stationType
-  }
-  opponentWonDays
-  status
-  type
 }

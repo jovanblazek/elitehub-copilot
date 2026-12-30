@@ -1,16 +1,16 @@
 import type { EliteHubVaultClient } from '../../../../graphql/client'
-import { useFragment as readFragment } from '../../../../graphql/generated'
 import type {
-  ConflictSidesFragment,
+  ConflictDetailsByOpponentQuery,
   FactionConflictTypeEnum,
 } from '../../../../graphql/generated/graphql'
-import {
-  ConflictDetailsByOpponentDocument,
-  ConflictSidesFragmentDoc,
-} from '../../../../graphql/generated/graphql'
+import { ConflictDetailsByOpponentDocument } from '../../../../graphql/generated/graphql'
 import { mapVaultStationType } from '../../../../graphql/utils'
 import type { FactionStateChangedEvent, FactionStateLifecycle } from '../../../../realtime/types'
 import type { Conflict, DiscordNotificationJobData } from '../../discordNotification/types'
+
+type StoredConflict = NonNullable<
+  NonNullable<ConflictDetailsByOpponentQuery['factionConflicts']>['nodes'][number]
+>
 
 type ConflictFactionStateChangedEvent = Extract<FactionStateChangedEvent, { stateKind: 'conflict' }>
 
@@ -31,7 +31,7 @@ const getConflictNotificationType = (lifecycle: FactionStateLifecycle) => {
 const isConflictType = (state: string): state is FactionConflictTypeEnum =>
   state === 'War' || state === 'CivilWar' || state === 'Election'
 
-const swapSides = (conflict: ConflictSidesFragment): ConflictSidesFragment => ({
+const swapSides = (conflict: StoredConflict): StoredConflict => ({
   ...conflict,
   factionWonDays: conflict.opponentWonDays,
   opponentWonDays: conflict.factionWonDays,
@@ -45,7 +45,7 @@ const buildConflict = ({
   factionName,
   opponentName,
 }: {
-  conflict: ConflictSidesFragment | null
+  conflict: StoredConflict | null
   payload: ConflictFactionStateChangedEvent
   factionName: string
   opponentName: string
@@ -105,9 +105,12 @@ export const buildConflictFactionStateNotification = async ({
     throw new Error('Missing faction or system names for conflict SSE notification')
   }
 
-  const storedConflict = readFragment(ConflictSidesFragmentDoc, response.conflict)
-  const swappedConflict = readFragment(ConflictSidesFragmentDoc, response.swappedConflict)
-  const conflict = storedConflict ?? (swappedConflict ? swapSides(swappedConflict) : null)
+  // Vault stores the two factions of a conflict in either order.
+  const storedConflict = response.factionConflicts?.nodes[0] ?? null
+  const conflict =
+    storedConflict && storedConflict.factionId !== payload.factionId
+      ? swapSides(storedConflict)
+      : storedConflict
 
   return {
     source: 'sse',

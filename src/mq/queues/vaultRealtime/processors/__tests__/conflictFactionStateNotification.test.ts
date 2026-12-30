@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { buildConflictFactionStateNotification } from '../conflictFactionStateNotification'
 
 const storedConflict = {
+  factionId: 'us',
   factionStakeStation: { name: 'Our Port', stationType: 'Coriolis' },
   factionWonDays: 3,
   opponentStakeStation: { name: 'Their Port', stationType: 'Outpost' },
@@ -13,13 +14,14 @@ const storedConflict = {
 
 const swappedConflict = {
   ...storedConflict,
+  factionId: 'them',
   factionStakeStation: storedConflict.opponentStakeStation,
   factionWonDays: storedConflict.opponentWonDays,
   opponentStakeStation: storedConflict.factionStakeStation,
   opponentWonDays: storedConflict.factionWonDays,
 }
 
-const createClient = (conflicts: object) =>
+const createClient = (conflicts: object[]) =>
   new GraphQLClient('https://vault.test/graphql', {
     fetch: () =>
       Promise.resolve(
@@ -28,15 +30,13 @@ const createClient = (conflicts: object) =>
             system: { name: 'Sol' },
             faction: { name: 'Us' },
             opponentFaction: { name: 'Them' },
-            conflict: null,
-            swappedConflict: null,
-            ...conflicts,
+            factionConflicts: { nodes: conflicts },
           },
         })
       ),
   })
 
-const build = async (lifecycle: 'pending' | 'active' | 'ended', conflicts: object = {}) =>
+const build = async (lifecycle: 'pending' | 'active' | 'ended', conflicts: object[] = []) =>
   buildConflictFactionStateNotification({
     client: createClient(conflicts),
     payload: {
@@ -60,8 +60,8 @@ const endedWithoutDetails = {
 
 describe('buildConflictFactionStateNotification', () => {
   it('gives the same notification whichever way round the conflict is stored', async () => {
-    const stored = await build('active', { conflict: storedConflict })
-    const swapped = await build('active', { swappedConflict })
+    const stored = await build('active', [storedConflict])
+    const swapped = await build('active', [swappedConflict])
 
     expect(swapped).toEqual(stored)
     expect(stored).toMatchObject({
@@ -80,9 +80,7 @@ describe('buildConflictFactionStateNotification', () => {
   })
 
   it('keeps the final score of a concluded conflict', async () => {
-    const { event } = await build('ended', {
-      swappedConflict: { ...swappedConflict, status: 'Concluded' },
-    })
+    const { event } = await build('ended', [{ ...swappedConflict, status: 'Concluded' }])
 
     expect(event.data.conflict).toMatchObject({
       faction1: { wonDays: 3 },
@@ -98,7 +96,7 @@ describe('buildConflictFactionStateNotification', () => {
   })
 
   it('does not describe an ended conflict with the one that followed it', async () => {
-    const { event } = await build('ended', { conflict: storedConflict })
+    const { event } = await build('ended', [storedConflict])
 
     expect(event.data.conflict).toEqual(endedWithoutDetails)
   })
