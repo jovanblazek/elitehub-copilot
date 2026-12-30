@@ -1,11 +1,11 @@
 query NearestStations(
-  $referenceSystemId: UUID!
+  $referencePosition: PositionInput!
   $service: StationServiceEnum!
   $maxDistanceFromStar: Float!
   $first: Int!
 ) {
   stationsByDistance(
-    referenceSystemId: $referenceSystemId
+    referencePosition: $referencePosition
     condition: { stationServices: [$service], maxDistanceFromStar: $maxDistanceFromStar }
     first: $first
   ) {
@@ -17,7 +17,7 @@ query NearestStations(
       distanceFromStar
       system {
         name
-        distance(referenceSystemId: $referenceSystemId)
+        distanceFromPosition(position: $referencePosition)
       }
     }
   }

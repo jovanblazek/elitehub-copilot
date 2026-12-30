@@ -11,6 +11,7 @@ import {
 } from '../../graphql/generated/graphql'
 import { mapVaultStationType } from '../../graphql/utils'
 import type { Locales } from '../../i18n/i18n-types'
+import { fetchSystemCoords } from '../../utils'
 import { PARAMS } from './constants'
 import { generateNearestStationsEmbed, type NearestStation } from './embed'
 
@@ -32,7 +33,7 @@ const mapNearestStations = (
   getServiceType: GetServiceType
 ): NearestStation[] =>
   nodes.flatMap((node) => {
-    if (!node?.system || node.system.distance === null) {
+    if (!node?.system) {
       return []
     }
 
@@ -43,7 +44,7 @@ const mapNearestStations = (
         stationType: mapVaultStationType(node.stationType),
         system: node.system.name,
         distanceLs: node.distanceFromStar,
-        distanceLy: node.system.distance,
+        distanceLy: node.system.distanceFromPosition,
       },
     ]
   })
@@ -68,13 +69,14 @@ export const replyWithNearestStations = async ({
   const client = createEliteHubVaultClient()
 
   const { systems } = await client.request(SystemByNameDocument, { name: systemName })
-  const referenceSystemId = systems?.nodes[0]?.id
-  if (!referenceSystemId) {
+  // Vault does not know many uninhabited systems
+  const referencePosition = systems?.nodes[0] ?? (await fetchSystemCoords(systemName))
+  if (!referencePosition) {
     throw new SystemNotFoundError({ locale, systemName })
   }
 
   const { stationsByDistance } = await client.request(NearestStationsDocument, {
-    referenceSystemId,
+    referencePosition,
     service,
     maxDistanceFromStar: MAX_DISTANCE_FROM_STAR_LS,
     first: PAGE_COUNT * ROWS_PER_PAGE,

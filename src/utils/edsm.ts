@@ -1,9 +1,10 @@
 import got from 'got'
-import type { GetCreditsResponse } from '../types/edsm'
+import type { GetCreditsResponse, GetSystemResponse } from '../types/edsm'
 import { decrypt } from './encryption'
 import logger from './logger'
 
 const CREDITS_URL = 'https://www.edsm.net/api-commander-v1/get-credits'
+const SYSTEM_URL = 'https://www.edsm.net/api-v1/system'
 
 export const fetchCommanderCredits = (commanderName: string, apiKey: string | null) => {
   try {
@@ -20,4 +21,12 @@ export const fetchCommanderCredits = (commanderName: string, apiKey: string | nu
     logger.warn(error, `[EDSM] Error fetching EDSM credits for ${commanderName}`)
     return null
   }
+}
+
+export const fetchSystemCoords = async (systemName: string) => {
+  const system = await got(SYSTEM_URL, {
+    searchParams: { systemName, showCoordinates: 1 },
+  }).json<GetSystemResponse>()
+
+  return Array.isArray(system) ? null : (system.coords ?? null)
 }
