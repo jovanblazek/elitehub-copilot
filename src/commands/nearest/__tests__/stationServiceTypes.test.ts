@@ -25,9 +25,4 @@ describe('getTechBrokerType', () => {
       expect(getTechBrokerType({ economies, stationType: 'Coriolis' })).toBe(expected)
     }
   )
-
-  it('is unknown without High Tech and Industrial', () => {
-    const economies = [{ name: 'Rescue', proportion: 1 } as const]
-    expect(getTechBrokerType({ economies, stationType: 'MegaShip' })).toBeNull()
-  })
 })

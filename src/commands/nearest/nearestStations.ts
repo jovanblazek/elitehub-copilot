@@ -20,7 +20,7 @@ const ROWS_PER_PAGE = 5
 const MAX_DISTANCE_FROM_STAR_LS = 5000
 
 const getInaraUrl = (systemName: string, inaraServiceId: number) =>
-  `https://inara.cz/elite/nearest-stations/?formbrief=1&ps1=${encodeURIComponent(systemName)}&pi13=&pi14=0&pi15=0&pi16=&pi1=0&pi18=0&pi19=5000&pi17=2&pi2=1&pa1%5B%5D=${inaraServiceId}&ps2=&pi25=0&pi8=&pi9=0&pi26=0&pi3=&pi4=0&pi5=0&pi7=0&pi23=0&pi6=0&ps3=&pi24=0`
+  `https://inara.cz/elite/nearest-stations/?formbrief=1&ps1=${encodeURIComponent(systemName)}&pi13=&pi14=0&pi15=0&pi16=&pi1=0&pi18=0&pi19=${MAX_DISTANCE_FROM_STAR_LS}&pi17=2&pi2=1&pa1%5B%5D=${inaraServiceId}&ps2=&pi25=0&pi8=&pi9=0&pi26=0&pi3=&pi4=0&pi5=0&pi7=0&pi23=0&pi6=0&ps3=&pi24=0`
 
 type StationNode = NonNullable<
   NonNullable<NearestStationsQuery['stationsByDistance']>['nodes'][number]
@@ -69,7 +69,7 @@ export const replyWithNearestStations = async ({
   const client = createEliteHubVaultClient()
 
   const { systems } = await client.request(SystemByNameDocument, { name: systemName })
-  // Vault does not know many uninhabited systems
+  // Vault is missing many uninhabited systems
   const referencePosition = systems?.nodes[0] ?? (await fetchSystemCoords(systemName))
   if (!referencePosition) {
     throw new SystemNotFoundError({ locale, systemName })

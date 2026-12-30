@@ -7,7 +7,6 @@ type SystemCoords = {
 /** EDSM returns an empty array when the system does not exist. */
 export type GetSystemResponse =
   | {
-      name: string
       /** Missing when nobody has submitted the coordinates yet. */
       coords?: SystemCoords
     }
