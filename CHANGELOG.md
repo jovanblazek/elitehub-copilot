@@ -1,3 +1,9 @@
+## [4.2.1](https://github.com/jovanblazek/elitehub-copilot/compare/v4.2.0...v4.2.1) (2026-12-30)
+
+### :bug: Bug Fixes
+
+* Find faction conflicts in either faction order ([#72](https://github.com/jovanblazek/elitehub-copilot/issues/72)) ([294e5ef](https://github.com/jovanblazek/elitehub-copilot/commit/294e5eff791a17853bdcad06584bad1acb82b09c))
+
 ## [4.2.0](https://github.com/jovanblazek/elitehub-copilot/compare/v4.1.0...v4.2.0) (2026-12-30)
 
 ### :sparkles: Features
